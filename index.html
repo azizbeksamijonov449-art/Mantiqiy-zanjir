@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mantiqiy Zanjir — Fasllar Va Atmosferali Intellektual O‘yin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #0b162c 0%, #102a43 50%, #0b3b2e 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.35);
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --header-text: #ffffff;
+      --header-sub: rgba(255, 255, 255, 0.78);
+    }
+
+    body[data-season="winter"] {
+      --bg-grad: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 55%, #064e3b 100%);
+      --card-bg: rgba(255, 255, 255, 0.93);
+      --glass-border: rgba(147, 197, 253, 0.45);
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --header-text: #ffffff;
+      --header-sub: #bae6fd;
+    }
+
+    body[data-season="spring"] {
+      --bg-grad: linear-gradient(135deg, #fdf2f8 0%, #dcfce7 50%, #e0f2fe 100%);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(244, 114, 182, 0.35);
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --header-text: #0f172a;
+      --header-sub: #475569;
+    }
+
+    body[data-season="summer"] {
+      --bg-grad: linear-gradient(135deg, #0ea5e9 0%, #0d9488 55%, #f59e0b 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(253, 224, 71, 0.45);
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #ccfbf1;
+      --header-text: #ffffff;
+      --header-sub: #fef3c7;
+    }
+
+    body[data-season="autumn"] {
+      --bg-grad: linear-gradient(135deg, #451a03 0%, #7c2d12 50%, #b45309 100%);
+      --card-bg: rgba(255, 251, 235, 0.94);
+      --glass-border: rgba(251, 191, 36, 0.45);
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-soft: #fef3c7;
+      --header-text: #ffffff;
+      --header-sub: #fde68a;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.5s ease;
+      overflow-x: hidden;
+    }
+
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.25);
+    }
+
+    .header-title {
+      color: var(--header-text);
+    }
+    .header-sub {
+      color: var(--header-sub);
+    }
+
+    .card-item {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.2s ease;
+      user-select: none;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.06);
+    }
+    .card-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.12);
+    }
+    .card-item:active {
+      transform: translateY(1px);
+    }
+
+    .btn-3d {
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    /* Winter festive garland */
+    .garland-lights {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      padding: 4px 0 2px;
+    }
+    .bulb {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      animation: twinkle 1.8s infinite alternate ease-in-out;
+    }
+    .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #facc15; box-shadow: 0 0 8px #facc15; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body data-season="winter" class="antialiased relative">
+  <!-- Animated Seasonal Background Canvas -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Winter Garland Bar (visible only in winter) -->
+  <div id="winterGarland" class="relative z-10 garland-lights">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  </div>
+
+  <div class="relative z-10 max-w-xl mx-auto px-4 py-3 sm:py-5 flex flex-col min-h-screen">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-2 pb-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="brandLogo" class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md shrink-0 text-lg">
+          🔗
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="header-title text-lg sm:text-xl font-black tracking-tight truncate">Mantiqiy Zanjir</h1>
+            <span id="seasonBadgeHeader" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 backdrop-blur-sm header-title border border-white/25 shrink-0">❄️ Yangi yil</span>
+          </div>
+          <p id="vibeSubtitle" class="header-sub text-xs truncate">Qishki sehr va aqliy mashqlar</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Compact Lang Toggle -->
+        <div class="inline-flex items-center bg-black/20 backdrop-blur-md border border-white/15 rounded-xl p-0.5">
+          <button type="button" data-lang-btn="uz" class="lang-btn px-2 py-1 rounded-lg text-[10px] font-extrabold bg-white text-slate-900 transition">UZ</button>
+          <button type="button" data-lang-btn="ru" class="lang-btn px-2 py-1 rounded-lg text-[10px] font-bold text-white/85 hover:text-white transition">RU</button>
+          <button type="button" data-lang-btn="en" class="lang-btn px-2 py-1 rounded-lg text-[10px] font-bold text-white/85 hover:text-white transition">EN</button>
+        </div>
+
+        <!-- Family Mode Toggle -->
+        <button id="btnFamilyToggle" type="button" title="Oila rejimi" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white/90 text-slate-800 hover:bg-white flex items-center gap-1 shadow-sm transition">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="sr-only">Oila</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btnSound" type="button" title="Ovozni yoqish/o‘chirish" class="p-1.5 rounded-xl bg-white/90 text-slate-800 hover:bg-white shadow-sm transition" aria-label="Ovoz">
+          <svg id="iconSoundOn" class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="iconSoundOff" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Help Modal Button -->
+        <button id="btnHelp" type="button" title="Qoidalar" class="p-2 rounded-xl bg-white/90 text-slate-800 hover:bg-white shadow-sm border border-white/60 transition font-bold text-xs w-8 h-8 flex items-center justify-center" aria-label="Qoidalar">
+          ?
+        </button>
+      </div>
+    </header>
+
+    <!-- Season Atmosphere Switcher -->
+    <div class="mt-1 flex items-center justify-between gap-2 bg-white/20 backdrop-blur-md border border-white/25 rounded-2xl p-1.5">
+      <button type="button" data-season-btn="winter" class="season-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1">
+        <span>❄️</span><span id="lblSeasonWinter">Qish</span>
+      </button>
+      <button type="button" data-season-btn="spring" class="season-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1">
+        <span>🌸</span><span id="lblSeasonSpring">Bahor</span>
+      </button>
+      <button type="button" data-season-btn="summer" class="season-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1">
+        <span>☀️</span><span id="lblSeasonSummer">Yoz</span>
+      </button>
+      <button type="button" data-season-btn="autumn" class="season-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1">
+        <span>🍂</span><span id="lblSeasonAutumn">Kuz</span>
+      </button>
+    </div>
+
+
+
+    <!-- Family Mode Scoreboard (hidden by default) -->
+    <div id="familyBar" class="hidden mt-3 glass-panel rounded-2xl p-3">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <div id="p1Badge" class="flex-1 px-3 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-500 flex items-center justify-between">
+          <span class="font-bold text-emerald-900 truncate" id="p1NameDisplay">1-o‘yinchi</span>
+          <span class="font-extrabold text-emerald-700 ml-2" id="p1ScoreDisplay">0 ball</span>
+        </div>
+        <div class="text-slate-500 font-black text-xs">VS</div>
+        <div id="p2Badge" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <span class="font-bold text-slate-700 truncate" id="p2NameDisplay">2-o‘yinchi</span>
+          <span class="font-extrabold text-slate-600 ml-2" id="p2ScoreDisplay">0 ball</span>
+        </div>
+      </div>
+      <div class="mt-2 flex items-center justify-between text-[11px] text-slate-600">
+        <span>Navbat: <strong id="currentTurnLabel" class="text-emerald-700">1-o‘yinchi</strong></span>
+        <button id="btnEditPlayers" type="button" class="text-emerald-700 hover:underline font-semibold">Ismlarni o‘zgartirish</button>
+      </div>
+    </div>
+
+    <!-- Multi-Game Mode Switcher -->
+    <div class="mt-2.5 flex items-center gap-1.5 bg-white/25 backdrop-blur-md border border-white/30 rounded-2xl p-1">
+      <button type="button" data-game-mode="chain" class="game-mode-btn flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold bg-white text-slate-900 shadow-xs transition" id="lblModeChain">🔗 Zanjir</button>
+      <button type="button" data-game-mode="boglam" class="game-mode-btn flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold text-white hover:bg-white/20 transition" id="lblModeBoglam">🧩 4x4 Bog‘lam</button>
+      <button type="button" data-game-mode="quiz" class="game-mode-btn flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold text-white hover:bg-white/20 transition" id="lblModeQuiz">⚡ Viktorina</button>
+    </div>
+
+    <!-- Level Selector Pills (for Zanjir) -->
+    <div class="mt-2.5 flex items-center gap-2 overflow-x-auto pb-1" id="levelPills"></div>
+
+    <!-- Main Game Card (Zanjir) -->
+    <main id="chainGameContainer" class="mt-2 glass-panel rounded-3xl p-4 sm:p-6 flex-1 flex flex-col">
+      <!-- Level Header & Lives -->
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="levelBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">1-bosqich</span>
+            <span id="streakBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">🔥 Seriya: 0</span>
+            <span id="xpBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">⭐ 0 XP</span>
+          </div>
+          <h2 id="levelTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5"></h2>
+          <p id="levelPrompt" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+        </div>
+
+        <div class="flex flex-col items-end shrink-0">
+          <span id="lblLives" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Urinishlar</span>
+          <div id="livesContainer" class="flex items-center gap-1.5 mt-1"></div>
+        </div>
+      </div>
+
+      <!-- Visual Progress Bar -->
+      <div class="mb-3">
+        <div class="h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Instruction micro-bar -->
+      <div class="mb-3 px-3 py-2 rounded-xl bg-slate-100/80 border border-slate-200/60 text-xs text-slate-600 flex items-center justify-between gap-2">
+        <span id="lblChainInstr">Kartochkalarni bosib almashtiring yoki ↑ ↓ tugmalarini bosing.</span>
+        <span id="selectedHint" class="hidden text-sky-700 font-bold shrink-0">2-kartani tanlang</span>
+      </div>
+
+      <!-- Chain Cards List -->
+      <div id="cardsList" class="space-y-2.5 flex-1"></div>
+
+      <!-- Feedback Toast -->
+      <div id="feedbackBox" class="hidden mt-4 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold animate-pop"></div>
+
+      <!-- Action Buttons -->
+      <div class="mt-5 pt-4 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <button id="btnHint" type="button" class="btn-3d px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 flex items-center gap-1.5">
+            <span>💡</span>
+            <span><span id="lblHintWord">Maslahat</span> (<span id="hintsLeft">2</span>)</span>
+          </button>
+          <button id="btnReset" type="button" class="btn-3d px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200" title="Qayta boshlash">
+            ↻
+          </button>
+        </div>
+
+        <button id="btnCheck" type="button" class="btn-3d flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700">
+          <span id="lblCheckBtn">Tekshirish ✓</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Game 2: 4x4 Bog'lam (Connections) -->
+    <section id="boglamGameContainer" class="hidden mt-3 glass-panel rounded-3xl p-4 sm:p-6 flex-1 flex flex-col animate-pop">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">4x4 Bog‘lam</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">16 ta so‘zni 4 ta guruhga ajrating</h2>
+          <p class="text-xs text-slate-500">Bir-biriga bog‘liq 4 ta so‘zni tanlab, «Tekshirish» tugmasini bosing.</p>
+        </div>
+        <button id="btnBoglamNextSet" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">Boshqa to‘plam ↻</button>
+      </div>
+
+      <div id="boglamSolvedGroups" class="space-y-2 mb-3"></div>
+      <div id="boglamGrid" class="grid grid-cols-4 gap-2 flex-1"></div>
+      <div id="boglamFeedback" class="hidden mt-3 px-3 py-2 rounded-xl text-xs font-semibold"></div>
+
+      <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-slate-600">Tanlangan: <strong id="boglamSelectedCount">0</strong>/4</span>
+        <div class="flex gap-2">
+          <button id="btnBoglamClear" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Tozalash</button>
+          <button id="btnBoglamCheck" type="button" class="btn-3d px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold hover:bg-emerald-700">Tekshirish ✓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game 3: Tezkor Viktorina -->
+    <section id="quizGameContainer" class="hidden mt-3 glass-panel rounded-3xl p-4 sm:p-6 flex-1 flex flex-col animate-pop">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Tezkor Viktorina</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1" id="quizCounter">Savol 1 / 5</h2>
+        </div>
+        <div class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200" id="quizScoreBadge">Ball: 0</div>
+      </div>
+
+      <div id="quizBody" class="flex-1 flex flex-col justify-center">
+        <div id="quizQuestionText" class="text-sm sm:text-base font-extrabold text-slate-900 mb-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80"></div>
+        <div id="quizOptions" class="space-y-2"></div>
+        <div id="quizFeedback" class="hidden mt-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold"></div>
+      </div>
+
+      <div id="quizDoneBox" class="hidden text-center py-6 space-y-3">
+        <div class="text-4xl">🏆</div>
+        <h3 class="text-lg font-extrabold text-slate-900" id="quizFinalTitle">Viktorina yakunlandi!</h3>
+        <p class="text-xs sm:text-sm text-slate-600" id="quizFinalDesc"></p>
+        <button id="btnQuizRestart" type="button" class="btn-3d px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-extrabold hover:bg-emerald-700">Yana o‘ynash ↻</button>
+      </div>
+    </section>
+
+    <!-- Result / Fact Panel -->
+    <section id="resultPanel" class="hidden mt-4 glass-panel rounded-3xl p-5 animate-pop">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="resultHeading" class="text-base sm:text-lg font-extrabold text-slate-900"></h3>
+          <p id="resultSub" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+        </div>
+        <div id="resultEmojiGrid" class="text-sm leading-tight font-mono bg-slate-100 px-3 py-2 rounded-xl border border-slate-200 shrink-0"></div>
+      </div>
+
+      <div id="factList" class="mt-4 space-y-1.5 text-xs sm:text-sm text-slate-700 bg-emerald-50/80 p-3.5 rounded-2xl border border-emerald-200/70"></div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2.5">
+        <button id="btnShare" type="button" class="btn-3d flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 flex items-center justify-center gap-2">
+          <span>📋 Natijani ulashish</span>
+        </button>
+        <button id="btnNextLevel" type="button" class="btn-3d flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">
+          Keyingi bosqich →
+        </button>
+      </div>
+      <p id="copyToast" class="hidden text-center text-xs font-bold text-emerald-700 mt-2">Natija nusxalandi! Endi Telegram yoki Instagram’ga tashlashingiz mumkin.</p>
+    </section>
+
+    <!-- Native App Bottom Navigation Dock -->
+    <nav class="mt-4 glass-panel rounded-2xl p-1.5 grid grid-cols-3 gap-1.5 shadow-lg">
+      <button id="btnQuickProfile" type="button" class="py-2 px-2 rounded-xl hover:bg-slate-100/80 text-slate-800 flex flex-col items-center justify-center gap-0.5 transition">
+        <span id="quickProfileAvatar" class="text-base leading-none">🦊</span>
+        <span id="lblQuickProfile" class="text-[11px] font-bold truncate">Shaxsiy Profil</span>
+      </button>
+      <button id="btnQuickLeaderboard" type="button" class="py-2 px-2 rounded-xl hover:bg-slate-100/80 text-slate-800 flex flex-col items-center justify-center gap-0.5 transition">
+        <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        <span id="lblQuickLeaderboard" class="text-[11px] font-bold">Reyting</span>
+      </button>
+      <button id="btnQuickPro" type="button" class="py-2 px-2 rounded-xl bg-amber-400/90 hover:bg-amber-400 text-slate-950 flex flex-col items-center justify-center gap-0.5 transition shadow-xs">
+        <svg class="w-4 h-4 text-slate-900" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+        <span id="quickProText" class="text-[11px] font-extrabold">Obuna</span>
+      </button>
+    </nav>
+
+    <footer class="mt-3 text-center text-[11px] header-sub opacity-75">
+      Mantiqiy Zanjir — Hamma yoshdagilar uchun foydali va halol intellektual o‘yin
+    </footer>
+  </div>
+
+  <!-- Profile & Cross-Device Sync Modal -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span id="modalAvatarPreview" class="text-2xl">🦊</span>
+          <div>
+            <h3 id="lblProfTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Mening Profilim</h3>
+            <p id="profileRankLabel" class="text-[11px] font-bold text-emerald-700">Daraja: Boshlovchi</p>
+          </div>
+        </div>
+        <button id="btnCloseProfile" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+
+      <!-- Stats summary -->
+      <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+        <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+          <div id="statXp" class="text-base font-black text-sky-600">0</div>
+          <div class="text-[10px] font-semibold text-slate-500">Jami XP</div>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+          <div id="statStreak" class="text-base font-black text-amber-600">0</div>
+          <div class="text-[10px] font-semibold text-slate-500">Seriya</div>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+          <div id="statCompleted" class="text-base font-black text-emerald-600">0/5</div>
+          <div class="text-[10px] font-semibold text-slate-500">Bosqichlar</div>
+        </div>
+      </div>
+
+      <!-- Login / Account Link Section (Telegram / Phone / Gmail) -->
+      <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+        <div class="flex items-center justify-between mb-2">
+          <span id="lblAuthTitle" class="text-xs font-extrabold text-slate-900">Akkauntga kirish</span>
+          <span id="authStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Mehmon</span>
+        </div>
+
+        <div id="loggedInBanner" class="hidden mb-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+          <div class="text-xs text-emerald-900 truncate">
+            <span class="font-bold" id="loggedInMethodLabel">Telegram:</span>
+            <span id="loggedInIdentifier" class="font-semibold"></span>
+          </div>
+          <button id="btnLogout" type="button" class="text-[11px] font-bold text-red-600 hover:underline shrink-0">Chiqish</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+          <button type="button" data-auth-tab="telegram" class="auth-tab-btn py-1.5 rounded-xl text-[11px] font-extrabold bg-sky-600 text-white shadow-xs transition">✈️ Telegram</button>
+          <button type="button" data-auth-tab="phone" class="auth-tab-btn py-1.5 rounded-xl text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">📱 Raqam</button>
+          <button type="button" data-auth-tab="gmail" class="auth-tab-btn py-1.5 rounded-xl text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">📧 Gmail</button>
+        </div>
+
+        <!-- Telegram Tab -->
+        <div id="authPanelTelegram" class="space-y-2">
+          <div class="flex gap-1.5">
+            <input id="inputTelegramId" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-sky-500" placeholder="@username yoki Telegram ID (masalan: 123456789)" />
+            <button id="btnLoginTelegram" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700 shrink-0">Kirish</button>
+          </div>
+        </div>
+
+        <!-- Phone Tab -->
+        <div id="authPanelPhone" class="hidden space-y-2">
+          <div class="flex gap-1.5">
+            <input id="inputPhone" type="tel" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-emerald-500" placeholder="+998 90 123 45 67" />
+            <button id="btnLoginPhone" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shrink-0">Kirish</button>
+          </div>
+        </div>
+
+        <!-- Gmail Tab -->
+        <div id="authPanelGmail" class="hidden space-y-2">
+          <div class="flex gap-1.5">
+            <input id="inputGmail" type="email" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-red-500" placeholder="ismingiz@gmail.com" />
+            <button id="btnLoginGmail" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 shrink-0">Kirish</button>
+          </div>
+        </div>
+
+        <p id="authFeedback" class="hidden mt-2 text-[11px] font-semibold"></p>
+      </div>
+
+      <!-- Edit Name & Avatar -->
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="inputProfileName">Ismingiz yoki taxallusingiz</label>
+          <div class="flex gap-2">
+            <input id="inputProfileName" type="text" maxlength="20" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" placeholder="Masalan: Azizbek" />
+            <button id="btnSaveProfileName" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Saqlash</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-bold text-slate-700 mb-1.5">Avatar tanlang</span>
+          <div id="avatarPicker" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Cross-device Sync Section -->
+      <div class="mt-5 pt-4 border-t border-slate-100">
+        <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+          <span>📱</span><span>Boshqa qurilmaga o‘tkazish (Sinxronizatsiya)</span>
+        </h4>
+        <p class="text-[11px] text-slate-500 mt-1">Natijalaringizni telefonda yoki boshqa kompyuterda davom ettirish uchun maxsus tiklash kodini oling yoki kiriting:</p>
+
+        <div class="mt-3 space-y-2.5">
+          <div class="flex gap-2">
+            <input id="syncExportInput" type="text" readonly class="flex-1 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-600" />
+            <button id="btnCopySync" type="button" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 shrink-0">Nusxalash</button>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="syncImportInput" type="text" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-200 text-[11px] font-mono focus:outline-none focus:border-emerald-500" placeholder="Boshqa qurilma kodini shu yerga qo‘ying..." />
+            <button id="btnImportSync" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shrink-0">Kirish</button>
+          </div>
+          <p id="syncMessage" class="hidden text-xs font-semibold"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-pop max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏆</span>
+          <div>
+            <h3 id="lblLbTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Eng Faol O‘yinchilar</h3>
+            <p class="text-[11px] font-medium text-slate-500">Top reyting (real vaqtda yangilanadi)</p>
+          </div>
+        </div>
+        <button id="btnCloseLeaderboard" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+
+      <!-- Sort tabs -->
+      <div class="mt-3 flex gap-2 bg-slate-100 p-1 rounded-xl shrink-0">
+        <button id="tabSortXp" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition">⭐ Eng ko‘p XP</button>
+        <button id="tabSortStreak" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">🔥 Eng uzun seriya</button>
+      </div>
+
+      <!-- User's current rank banner -->
+      <div id="userRankBanner" class="mt-3 px-3.5 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs shrink-0">
+        <span class="font-bold text-emerald-900">Sizning o‘rningiz: <strong id="userRankNum">#1</strong></span>
+        <span id="userRankStats" class="font-extrabold text-emerald-700">0 XP • 0 seriya</span>
+      </div>
+
+      <!-- Leaderboard list -->
+      <div id="leaderboardList" class="mt-3 space-y-2 overflow-y-auto pr-1 flex-1"></div>
+
+      <p class="mt-3 text-[10px] text-center text-slate-400 shrink-0">Boshqa o‘yinchilar namuna sifatida ko‘rsatilgan — sizning ballaringiz oshgan sari o‘rningiz ko‘tariladi.</p>
+    </div>
+  </div>
+
+  <!-- Pro / Halal Subscription Modal -->
+  <div id="proModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-pop max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">👑</span>
+          <div>
+            <h3 id="lblSubModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Halol Obuna Tariflari</h3>
+            <p id="lblSubModalSub" class="text-[11px] font-semibold text-emerald-700">O‘zingizga mos darajani tanlang</p>
+          </div>
+        </div>
+        <button id="btnClosePro" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+
+      <div id="proActiveBox" class="hidden mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-center">
+        <div class="text-sm font-extrabold text-amber-900" id="proActiveTitle">🎉 Sizda obuna faol!</div>
+        <p id="proActivePlanText" class="text-xs text-amber-800 mt-1"></p>
+        <button id="btnCancelProDemo" type="button" class="mt-3 px-4 py-1.5 rounded-xl bg-white border border-amber-300 text-xs font-bold text-amber-900 hover:bg-amber-100">Demo obunani o‘chirish</button>
+      </div>
+
+      <div id="proPlansBox" class="mt-3 space-y-3">
+        <!-- Billing Cycle Toggle -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button id="btnCycleMonthly" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition">Oylik to‘lov</button>
+          <button id="btnCycleYearly" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Yillik <span class="text-emerald-600 font-extrabold">(-35%)</span></button>
+        </div>
+
+        <!-- 4 Tiers -->
+        <div class="grid grid-cols-1 gap-2" id="planCards">
+          <!-- Plus -->
+          <button type="button" data-tier="plus" class="plan-card text-left p-3 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 flex items-center justify-between transition">
+            <div class="min-w-0 pr-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900">✨ Plus</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Arzon</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Reklamasiz • 3 ta maslahat • 6-bosqich</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-black text-slate-900" data-price-tier="plus">5 000 so‘m</div>
+              <div class="text-[10px] text-slate-500 cycle-unit">/ oy</div>
+            </div>
+          </button>
+
+          <!-- Oila -->
+          <button type="button" data-tier="family" class="plan-card text-left p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/60 flex items-center justify-between transition">
+            <div class="min-w-0 pr-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900">👨‍👩‍👧 Oila</span>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Ommabop</span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5">Butun oila uchun • 3 ta maslahat • 6-bosqich</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-black text-emerald-700" data-price-tier="family">7 000 so‘m</div>
+              <div class="text-[10px] text-slate-500 cycle-unit">/ oy</div>
+            </div>
+          </button>
+
+          <!-- Pro -->
+          <button type="button" data-tier="pro" class="plan-card text-left p-3 rounded-2xl border border-slate-200 bg-white hover:border-sky-400 flex items-center justify-between transition">
+            <div class="min-w-0 pr-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900">⚡ Pro</span>
+                <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">O‘rtacha</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">5 ta maslahat • Barcha 7 bosqich ochiq</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-black text-slate-900" data-price-tier="pro">12 000 so‘m</div>
+              <div class="text-[10px] text-slate-500 cycle-unit">/ oy</div>
+            </div>
+          </button>
+
+          <!-- Premium -->
+          <button type="button" data-tier="premium" class="plan-card text-left p-3 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50/70 to-white hover:border-amber-500 flex items-center justify-between transition">
+            <div class="min-w-0 pr-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900">👑 Premium</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold">Hammasi ochiq</span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5">Cheksiz maslahat (∞) • +50% XP • Barcha bosqichlar</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-black text-amber-800" data-price-tier="premium">22 000 so‘m</div>
+              <div class="text-[10px] text-slate-500 cycle-unit">/ oy</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="pt-1">
+          <div class="text-xs font-bold text-slate-700 mb-1.5">To‘lov usuli:</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-provider="payme" class="provider-btn py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs font-extrabold text-slate-800">Payme</button>
+            <button type="button" data-provider="click" class="provider-btn py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Click</button>
+            <button type="button" data-provider="uzum" class="provider-btn py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Uzum</button>
+            <button type="button" data-provider="paynet" class="provider-btn py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Paynet</button>
+          </div>
+        </div>
+
+        <button id="btnActivateProDemo" type="button" class="btn-3d mt-2 w-full py-3 rounded-xl bg-emerald-600 text-white font-extrabold text-sm hover:bg-emerald-700">
+          Tanlangan tarifni faollashtirish (Demo)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="lblHelpTitle" class="text-lg font-extrabold text-slate-900">O‘yin qoidalari</h3>
+        <button id="btnCloseHelp" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="mt-4 space-y-3 text-sm text-slate-600">
+        <p>Har bir bosqichda 5 ta kartochka beriladi. Sizning vazifangiz — ularni <strong>to‘g‘ri mantiqiy yoki xronologik ketma-ketlikda</strong> (1 dan 5 gacha) joylashtirish.</p>
+        <div class="space-y-2 bg-slate-50 p-3.5 rounded-2xl text-xs">
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-emerald-500 inline-block shrink-0"></span> <strong>Yashil:</strong> Kartochka o‘zining to‘g‘ri joyida turibdi va qulflanadi.</div>
+          <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-amber-400 inline-block shrink-0"></span> <strong>Sariq:</strong> Kartochkaning o‘rni boshqa joyda.</div>
+        </div>
+        <p class="text-xs text-slate-500"><strong>Fasllar:</strong> Yuqoridagi tugmalar orqali Qish (Yangi yil), Bahor, Yoz yoki Kuz atmosferasini yoqishingiz mumkin.</p>
+        <p class="text-xs text-slate-500"><strong>Profil:</strong> O‘ng yuqoridagi avatar tugmasi orqali ismingizni saqlang va boshqa qurilmaga o‘tish kodini oling.</p>
+      </div>
+      <button id="btnGotIt" type="button" class="mt-5 w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition">Tushunarli, boshladik!</button>
+    </div>
+  </div>
+
+  <!-- Player Names Modal -->
+  <div id="playersModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop">
+      <h3 class="text-lg font-extrabold text-slate-900">O‘yinchilar ismlari</h3>
+      <p class="text-xs text-slate-500 mt-1">Oila rejimi uchun ismlarni kiriting:</p>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="inputP1">1-o‘yinchi</label>
+          <input id="inputP1" type="text" maxlength="20" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" placeholder="Masalan: Sardor" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="inputP2">2-o‘yinchi</label>
+          <input id="inputP2" type="text" maxlength="20" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" placeholder="Masalan: Madina" />
+        </div>
+      </div>
+      <div class="mt-5 flex items-center gap-2">
+        <button id="btnCancelPlayers" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200">Bekor qilish</button>
+        <button id="btnSavePlayers" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const LEVELS = [
+        {
+          id: 1,
+          tag: "Tarix va Ilm",
+          title: "Buyuk Allomalar zanjiri",
+          prompt: "Allomalarni tug‘ilgan yili bo‘yicha eng qadimgidan (1) eng yangisiga (5) qarab joylashtiring.",
+          items: [
+            { id: "a1", text: "Muhammad al-Xorazmiy", note: "783-yil — Algebra fanining asoschisi" },
+            { id: "a2", text: "Abu Nasr Forobiy", note: "872-yil — «Ikkinchi muallim»" },
+            { id: "a3", text: "Abu Rayhon Beruniy", note: "973-yil — Yer radiusini hisoblagan olim" },
+            { id: "a4", text: "Abu Ali ibn Sino", note: "980-yil — «Tib qonunlari» muallifi" },
+            { id: "a5", text: "Mirzo Ulug‘bek", note: "1394-yil — Buyuk astronom va hukmdor" }
+          ]
+        },
+        {
+          id: 2,
+          tag: "Tabiat",
+          title: "Suvning tabiatdagi aylanishi",
+          prompt: "Tabiatdagi suv aylanishi jarayonini boshlanishidan (1) yakunigacha (5) to‘g‘ri tartibda tuzing.",
+          items: [
+            { id: "b1", text: "Quyosh dengiz va okean suvini isitadi", note: "1-qadam: Issiqlik energiyasi ta’siri" },
+            { id: "b2", text: "Suv bug‘lanib, yuqoriga ko‘tariladi", note: "2-qadam: Bug‘lanish jarayoni" },
+            { id: "b3", text: "Yuqorida bug‘ sovib, bulutlarga aylanadi", note: "3-qadam: Kondensatsiya" },
+            { id: "b4", text: "Bulutlardan yomg‘ir yoki qor yog‘adi", note: "4-qadam: Yog‘ingarchilik" },
+            { id: "b5", text: "Suv daryolar orqali yana dengizga qaytadi", note: "5-qadam: Aylanishning tugallanishi" }
+          ]
+        },
+        {
+          id: 3,
+          tag: "Koinot",
+          title: "Kichikdan kattaga: Koinot masshtabi",
+          prompt: "Osmon jismlari va tizimlarini o‘lchami bo‘yicha eng kichigidan (1) eng kattasiga (5) joylashtiring.",
+          items: [
+            { id: "c1", text: "Oy (Yerning yo‘ldoshi)", note: "Diametri ~3 474 km" },
+            { id: "c2", text: "Yer sayyorasi", note: "Diametri ~12 742 km" },
+            { id: "c3", text: "Quyosh yulduzi", note: "Diametri ~1,39 million km" },
+            { id: "c4", text: "Somon yo‘li galaktikasi", note: "Yuz milliardlab yulduzlar tizimi" },
+            { id: "c5", text: "Kuzatiladigan Koinot", note: "Milliardsiz galaktikalar makoni" }
+          ]
+        },
+        {
+          id: 4,
+          tag: "Vatan Tarixi",
+          title: "O‘zbekiston tarixi bekatlari",
+          prompt: "Tarixiy davr va voqealarni eng qadimgidan (1) eng yangisiga (5) qarab ketma-ketlikda qo‘ying.",
+          items: [
+            { id: "d1", text: "Afrosiyob (qadimgi Samarqand) davri", note: "Miloddan avvalgi VIII–VII asrlardan" },
+            { id: "d2", text: "Amir Temur saltanati barpo etilishi", note: "1370-yil" },
+            { id: "d3", text: "Ulug‘bek rasadxonasi qurilishi", note: "1420-yillar (XV asr)" },
+            { id: "d4", text: "Toshkent metrosining ishga tushishi", note: "1977-yil 6-noyabr" },
+            { id: "d5", text: "O‘zbekiston Mustaqilligi e’lon qilinishi", note: "1991-yil 31-avgust / 1-sentabr" }
+          ]
+        },
+        {
+          id: 5,
+          tag: "Kundalik Hayot",
+          title: "Dasturxongacha: Non pishirish yo‘li",
+          prompt: "Issiq non dasturxonga kelgunicha bosib o‘tadigan jarayonni boshidan (1) oxirigacha (5) tartiblang.",
+          items: [
+            { id: "e1", text: "Bug‘doy donini yerga ekish", note: "1-qadam: Ekin ekish" },
+            { id: "e2", text: "Pishgan bug‘doy hosilini o‘rib olish", note: "2-qadam: O‘rim-yig‘im" },
+            { id: "e3", text: "Donni tegirmonda unga aylantirish", note: "3-qadam: Un chiqarish" },
+            { id: "e4", text: "Xamir qorib, zuvala yasash", note: "4-qadam: Xamir tayyorlash" },
+            { id: "e5", text: "Tandirda issiq non yopish", note: "5-qadam: Pishirish" }
+          ]
+        },
+        {
+          id: 6,
+          minTier: "plus",
+          tag: "👑 Maqollar",
+          title: "Mehnat va Natija zanjiri",
+          prompt: "Insonning biror maqsadga erishish yo‘lidagi mantiqiy bosqichlarini boshidan (1) oxirigacha (5) tuzing.",
+          items: [
+            { id: "f1", text: "Xolis niyat va aniq maqsad qo‘yish", note: "«Yaxshi niyat — yarim davlat»" },
+            { id: "f2", text: "Ishni boshlashdan oldin ilm va maslahat olish", note: "«Kengashli to‘y tarqamas»" },
+            { id: "f3", text: "Sabr bilan astoydil mehnat qilish", note: "«Mehnatning tagi — rohat»" },
+            { id: "f4", text: "Qiyinchiliklarda taslim bo‘lmaslik", note: "«Sabr qilgan murodga yetar»" },
+            { id: "f5", text: "Halol natija va el-yurt duosini olish", note: "«Halol mehnat — baraka kaliti»" }
+          ]
+        },
+        {
+          id: 7,
+          minTier: "pro",
+          tag: "👑 Halol Savdo",
+          title: "Halol tadbirkorlik qadamlari",
+          prompt: "Halol biznes va savdoni yo‘lga qo‘yish bosqichlarini to‘g‘ri ketma-ketlikda (1 dan 5 gacha) joylashtiring.",
+          items: [
+            { id: "g1", text: "Odamlar ehtiyojini aniqlash va halol mahsulot tanlash", note: "1-qadam: Foydali muammoni topish" },
+            { id: "g2", text: "Xarajat va narxni shaffof hisob-kitob qilish", note: "2-qadam: Aniq reja va g‘ararsiz narx" },
+            { id: "g3", text: "Sifatli mahsulot yoki xizmatni tayyorlash", note: "3-qadam: Ishonch poydevori" },
+            { id: "g4", text: "Mijozga kamchilikni yashirmay, rostgo‘ylik bilan sotish", note: "4-qadam: Savdoda halollik" },
+            { id: "g5", text: "Barakali foyda olib, bir qismini ehson va rivojga sarflash", note: "5-qadam: Baraka va barqarorlik" }
+          ]
+        }
+      ];
+
+      const SEASONS = {
+        winter: {
+          badge: "❄️ Yangi yil",
+          subtitle: "Qishki sehr va bayramona kayfiyat",
+          logo: "🎄",
+          particleChar: "❄️",
+          particleColor: "rgba(255,255,255,0.85)",
+          speedY: 1.1,
+          sway: 0.6
+        },
+        spring: {
+          badge: "🌸 Navro‘z",
+          subtitle: "Bahoriy yangilanish va gullar nafasi",
+          logo: "🌷",
+          particleChar: "🌸",
+          particleColor: "rgba(244,114,182,0.85)",
+          speedY: 0.9,
+          sway: 1.0
+        },
+        summer: {
+          badge: "☀️ Quyoshli",
+          subtitle: "Yorqin yozgi ta’til va iliq energiya",
+          logo: "🌴",
+          particleChar: "✨",
+          particleColor: "rgba(254,240,138,0.9)",
+          speedY: 0.7,
+          sway: 0.8
+        },
+        autumn: {
+          badge: "🍂 Oltin kuz",
+          subtitle: "Iliq kuzgi xazonrezgi va osoyishtalik",
+          logo: "🍁",
+          particleChar: "🍂",
+          particleColor: "rgba(251,146,60,0.9)",
+          speedY: 1.0,
+          sway: 1.2
+        }
+      };
+
+      const AVATARS = ["🦊", "🦁", "🐼", "🦉", "🐯", "🐝", "🚀", "🌟", "🎓", "🏔️"];
+      const SAMPLE_PLAYERS = [
+        { id: "s1", name: "Dilshodbek", avatar: "🎓", xp: 640, streak: 7, isPro: true },
+        { id: "s2", name: "Madina", avatar: "🌟", xp: 510, streak: 5, isPro: true },
+        { id: "s3", name: "Sardorbek", avatar: "🦁", xp: 390, streak: 4, isPro: false },
+        { id: "s4", name: "Ziyoda", avatar: "🦉", xp: 280, streak: 3, isPro: false },
+        { id: "s5", name: "Javohir", avatar: "🚀", xp: 175, streak: 2, isPro: false },
+        { id: "s6", name: "Mohinur", avatar: "🐝", xp: 110, streak: 1, isPro: false }
+      ];
+      const STORAGE_KEY = "mantiqiy_zanjir_v2";
+      const MAX_LIVES = 4;
+
+      function detectSeason() {
+        const m = new Date().getMonth(); // 0..11
+        if (m === 11 || m === 0 || m === 1) return "winter";
+        if (m >= 2 && m <= 4) return "spring";
+        if (m >= 5 && m <= 7) return "summer";
+        return "autumn";
+      }
+
+      // Persistent Profile & Stats
+      let userProfile = {
+        name: "Mehmon",
+        avatar: "🦊",
+        xp: 0,
+        streak: 0,
+        completedIds: [],
+        season: detectSeason(),
+        lang: "uz",
+        isPro: false,
+        proPlan: null,
+        authMethod: null,
+        authId: null
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (typeof parsed.name === "string" && parsed.name.trim()) userProfile.name = parsed.name.trim();
+            if (typeof parsed.avatar === "string") userProfile.avatar = parsed.avatar;
+            if (typeof parsed.xp === "number") userProfile.xp = parsed.xp;
+            if (typeof parsed.streak === "number") userProfile.streak = parsed.streak;
+            if (Array.isArray(parsed.completedIds)) userProfile.completedIds = parsed.completedIds;
+            if (parsed.season && SEASONS[parsed.season]) userProfile.season = parsed.season;
+            if (parsed.lang && ["uz", "ru", "en"].includes(parsed.lang)) userProfile.lang = parsed.lang;
+            if (typeof parsed.isPro === "boolean") userProfile.isPro = parsed.isPro;
+            if (typeof parsed.proPlan === "string") userProfile.proPlan = parsed.proPlan;
+            if (typeof parsed.authMethod === "string") userProfile.authMethod = parsed.authMethod;
+            if (typeof parsed.authId === "string") userProfile.authId = parsed.authId;
+          }
+        }
+      } catch (e) {}
+
+      function saveProfile() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile));
+        } catch (e) {}
+      }
+
+      // Audio engine
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function playTone(type) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === "tap") {
+            osc.frequency.setValueAtTime(520, now);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.start(now);
+            osc.stop(now + 0.08);
+          } else if (type === "swap") {
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.1);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.start(now);
+            osc.stop(now + 0.11);
+          } else if (type === "hint") {
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } else if (type === "error") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(170, now + 0.18);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          } else if (type === "win") {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, i) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.frequency.setValueAtTime(freq, now + i * 0.08);
+              g.gain.setValueAtTime(0.08, now + i * 0.08);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+              o.start(now + i * 0.08);
+              o.stop(now + i * 0.08 + 0.22);
+            });
+          }
+        } catch (e) {}
+      }
+
+      // Seasonal Particle Canvas
+      const particleCanvas = document.getElementById("particleCanvas");
+      const pCtx = particleCanvas.getContext("2d");
+      let particles = [];
+      let particleAnimId = null;
+
+      function resizeCanvas() {
+        particleCanvas.width = window.innerWidth;
+        particleCanvas.height = window.innerHeight;
+      }
+
+      function initParticles() {
+        particles = [];
+        const count = Math.min(34, Math.floor(window.innerWidth / 25));
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * particleCanvas.width,
+            y: Math.random() * particleCanvas.height,
+            size: 11 + Math.random() * 11,
+            speedY: 0.6 + Math.random() * 1.1,
+            phase: Math.random() * Math.PI * 2,
+            opacity: 0.35 + Math.random() * 0.55
+          });
+        }
+      }
+
+      function animateParticles() {
+        if (particleAnimId) cancelAnimationFrame(particleAnimId);
+        const s = SEASONS[userProfile.season] || SEASONS.winter;
+        pCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+
+        particles.forEach((p) => {
+          p.y += p.speedY * s.speedY;
+          p.phase += 0.02;
+          p.x += Math.sin(p.phase) * s.sway;
+
+          if (p.y > particleCanvas.height + 24) {
+            p.y = -20;
+            p.x = Math.random() * particleCanvas.width;
+          }
+          if (p.x > particleCanvas.width + 20) p.x = -15;
+          if (p.x < -20) p.x = particleCanvas.width + 15;
+
+          pCtx.save();
+          pCtx.globalAlpha = p.opacity;
+          pCtx.font = `${p.size}px sans-serif`;
+          pCtx.fillStyle = s.particleColor;
+          pCtx.fillText(s.particleChar, p.x, p.y);
+          pCtx.restore();
+        });
+
+        particleAnimId = requestAnimationFrame(animateParticles);
+      }
+
+      // Game State
+      let currentLevelIndex = 0;
+      let currentOrder = [];
+      let lockedPositions = new Set();
+      let lastStatuses = [];
+      let selectedIndex = null;
+      let lives = MAX_LIVES;
+      let hintsLeft = 2;
+      let attemptRows = [];
+      let gameOver = false;
+      let won = false;
+
+      // Family mode state
+      let familyMode = false;
+      let players = [
+        { name: "1-o‘yinchi", score: 0 },
+        { name: "2-o‘yinchi", score: 0 }
+      ];
+      let currentTurn = 0;
+
+      // DOM refs
+      const winterGarland = document.getElementById("winterGarland");
+      const brandLogo = document.getElementById("brandLogo");
+      const seasonBadgeHeader = document.getElementById("seasonBadgeHeader");
+      const vibeSubtitle = document.getElementById("vibeSubtitle");
+      const seasonBtns = document.querySelectorAll(".season-btn");
+
+      const btnQuickProfile = document.getElementById("btnQuickProfile");
+      const quickProfileAvatar = document.getElementById("quickProfileAvatar");
+      const btnQuickLeaderboard = document.getElementById("btnQuickLeaderboard");
+      const btnQuickPro = document.getElementById("btnQuickPro");
+      const quickProText = document.getElementById("quickProText");
+
+      const authStatusBadge = document.getElementById("authStatusBadge");
+      const loggedInBanner = document.getElementById("loggedInBanner");
+      const loggedInMethodLabel = document.getElementById("loggedInMethodLabel");
+      const loggedInIdentifier = document.getElementById("loggedInIdentifier");
+      const btnLogout = document.getElementById("btnLogout");
+      const authTabBtns = document.querySelectorAll(".auth-tab-btn");
+      const authPanelTelegram = document.getElementById("authPanelTelegram");
+      const authPanelPhone = document.getElementById("authPanelPhone");
+      const authPanelGmail = document.getElementById("authPanelGmail");
+      const inputTelegramId = document.getElementById("inputTelegramId");
+      const btnLoginTelegram = document.getElementById("btnLoginTelegram");
+      const inputPhone = document.getElementById("inputPhone");
+      const btnLoginPhone = document.getElementById("btnLoginPhone");
+      const inputGmail = document.getElementById("inputGmail");
+      const btnLoginGmail = document.getElementById("btnLoginGmail");
+      const authFeedback = document.getElementById("authFeedback");
+
+
+
+      const levelPills = document.getElementById("levelPills");
+      const levelBadge = document.getElementById("levelBadge");
+      const streakBadge = document.getElementById("streakBadge");
+      const xpBadge = document.getElementById("xpBadge");
+      const levelTitle = document.getElementById("levelTitle");
+      const levelPrompt = document.getElementById("levelPrompt");
+      const livesContainer = document.getElementById("livesContainer");
+      const progressBar = document.getElementById("progressBar");
+      const cardsList = document.getElementById("cardsList");
+      const selectedHint = document.getElementById("selectedHint");
+      const feedbackBox = document.getElementById("feedbackBox");
+      const hintsLeftEl = document.getElementById("hintsLeft");
+      const btnHint = document.getElementById("btnHint");
+      const btnReset = document.getElementById("btnReset");
+      const btnCheck = document.getElementById("btnCheck");
+      const resultPanel = document.getElementById("resultPanel");
+      const resultHeading = document.getElementById("resultHeading");
+      const resultSub = document.getElementById("resultSub");
+      const resultEmojiGrid = document.getElementById("resultEmojiGrid");
+      const factList = document.getElementById("factList");
+      const btnShare = document.getElementById("btnShare");
+      const btnNextLevel = document.getElementById("btnNextLevel");
+      const copyToast = document.getElementById("copyToast");
+
+      const btnSound = document.getElementById("btnSound");
+      const iconSoundOn = document.getElementById("iconSoundOn");
+      const iconSoundOff = document.getElementById("iconSoundOff");
+
+      const btnHelp = document.getElementById("btnHelp");
+      const helpModal = document.getElementById("helpModal");
+      const btnCloseHelp = document.getElementById("btnCloseHelp");
+      const btnGotIt = document.getElementById("btnGotIt");
+
+      const btnFamilyToggle = document.getElementById("btnFamilyToggle");
+      const familyBar = document.getElementById("familyBar");
+      const p1Badge = document.getElementById("p1Badge");
+      const p2Badge = document.getElementById("p2Badge");
+      const p1NameDisplay = document.getElementById("p1NameDisplay");
+      const p2NameDisplay = document.getElementById("p2NameDisplay");
+      const p1ScoreDisplay = document.getElementById("p1ScoreDisplay");
+      const p2ScoreDisplay = document.getElementById("p2ScoreDisplay");
+      const currentTurnLabel = document.getElementById("currentTurnLabel");
+      const btnEditPlayers = document.getElementById("btnEditPlayers");
+      const playersModal = document.getElementById("playersModal");
+      const inputP1 = document.getElementById("inputP1");
+      const inputP2 = document.getElementById("inputP2");
+      const btnCancelPlayers = document.getElementById("btnCancelPlayers");
+      const btnSavePlayers = document.getElementById("btnSavePlayers");
+
+      // Profile Modal Refs
+
+      const leaderboardModal = document.getElementById("leaderboardModal");
+      const btnCloseLeaderboard = document.getElementById("btnCloseLeaderboard");
+      const tabSortXp = document.getElementById("tabSortXp");
+      const tabSortStreak = document.getElementById("tabSortStreak");
+      const userRankNum = document.getElementById("userRankNum");
+      const userRankStats = document.getElementById("userRankStats");
+      const leaderboardList = document.getElementById("leaderboardList");
+      let leaderboardSort = "xp";
+
+
+      const proModal = document.getElementById("proModal");
+      const btnClosePro = document.getElementById("btnClosePro");
+      const proActiveBox = document.getElementById("proActiveBox");
+      const proActivePlanText = document.getElementById("proActivePlanText");
+      const proPlansBox = document.getElementById("proPlansBox");
+      const btnCancelProDemo = document.getElementById("btnCancelProDemo");
+      const btnActivateProDemo = document.getElementById("btnActivateProDemo");
+      const planCards = document.querySelectorAll(".plan-card");
+      const providerBtns = document.querySelectorAll(".provider-btn");
+
+      const TIER_LEVEL = { free: 0, plus: 1, family: 1, pro: 2, premium: 3 };
+      const TIER_PRICES = {
+        monthly: { plus: "5 000 so‘m", family: "7 000 so‘m", pro: "12 000 so‘m", premium: "22 000 so‘m" },
+        yearly:  { plus: "39 000 so‘m", family: "55 000 so‘m", pro: "95 000 so‘m", premium: "179 000 so‘m" }
+      };
+      const TIER_NAMES = { plus: "✨ Plus", family: "👨‍👩‍👧 Oila", pro: "⚡ Pro", premium: "👑 Premium" };
+
+      let selectedTier = "family";
+      let selectedCycle = "monthly";
+      let selectedProvider = "payme";
+      const btnCycleMonthly = document.getElementById("btnCycleMonthly");
+      const btnCycleYearly = document.getElementById("btnCycleYearly");
+      const proActiveTitle = document.getElementById("proActiveTitle");
+
+      const profileModal = document.getElementById("profileModal");
+      const btnCloseProfile = document.getElementById("btnCloseProfile");
+      const modalAvatarPreview = document.getElementById("modalAvatarPreview");
+      const profileRankLabel = document.getElementById("profileRankLabel");
+      const statXp = document.getElementById("statXp");
+      const statStreak = document.getElementById("statStreak");
+      const statCompleted = document.getElementById("statCompleted");
+      const inputProfileName = document.getElementById("inputProfileName");
+      const btnSaveProfileName = document.getElementById("btnSaveProfileName");
+      const avatarPicker = document.getElementById("avatarPicker");
+      const syncExportInput = document.getElementById("syncExportInput");
+      const btnCopySync = document.getElementById("btnCopySync");
+      const syncImportInput = document.getElementById("syncImportInput");
+      const btnImportSync = document.getElementById("btnImportSync");
+      const syncMessage = document.getElementById("syncMessage");
+
+      function applySeason(seasonKey) {
+        if (!SEASONS[seasonKey]) seasonKey = "winter";
+        userProfile.season = seasonKey;
+        saveProfile();
+
+        document.body.setAttribute("data-season", seasonKey);
+        const s = SEASONS[seasonKey];
+        brandLogo.textContent = s.logo;
+        const tS = I18N[userProfile.lang] || I18N.uz;
+        seasonBadgeHeader.textContent = tS.seasonBadges[seasonKey];
+        vibeSubtitle.textContent = tS.seasonSubs[seasonKey];
+        winterGarland.classList.toggle("hidden", seasonKey !== "winter");
+
+        seasonBtns.forEach((btn) => {
+          const active = btn.getAttribute("data-season-btn") === seasonKey;
+          if (active) {
+            btn.className = "season-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1";
+          } else {
+            const inactiveText = seasonKey === "spring" ? "text-slate-800 hover:bg-white/50" : "text-white/95 hover:bg-white/20";
+            btn.className = `season-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-semibold ${inactiveText} transition flex items-center justify-center gap-1`;
+          }
+        });
+      }
+
+      function getRank(xp) {
+        if (xp >= 500) return "Buyuk Alloma 👑";
+        if (xp >= 250) return "Bilimdon 🎓";
+        if (xp >= 100) return "Izlanuvchi 🔍";
+        return "Boshlovchi 🌱";
+      }
+
+      function encodeSyncCode() {
+        const payload = {
+          n: userProfile.name,
+          a: userProfile.avatar,
+          x: userProfile.xp,
+          s: userProfile.streak,
+          c: userProfile.completedIds,
+          p: userProfile.isPro ? 1 : 0,
+          pl: userProfile.proPlan || ""
+        };
+        const jsonStr = JSON.stringify(payload);
+        return "MZ1-" + btoa(unescape(encodeURIComponent(jsonStr)));
+      }
+
+      function decodeSyncCode(code) {
+        const trimmed = code.trim();
+        if (!trimmed.startsWith("MZ1-")) return null;
+        const b64 = trimmed.slice(4);
+        const jsonStr = decodeURIComponent(escape(atob(b64)));
+        const data = JSON.parse(jsonStr);
+        if (!data || typeof data.n !== "string") return null;
+        return data;
+      }
+
+      function renderProfileUI() {
+        const activeTier = userProfile.isPro ? (userProfile.proPlan || "pro").split("_")[0] : "free";
+        const badgeTxt = activeTier === "free" ? "Obuna" : (TIER_NAMES[activeTier] || "Pro") + " ✓";
+        
+        quickProText.textContent = badgeTxt;
+
+        if (userProfile.isPro) {
+          proActiveBox.classList.remove("hidden");
+          proPlansBox.classList.add("hidden");
+          const cycleWord = (userProfile.proPlan || "").includes("yearly") ? "Yillik" : "Oylik";
+          proActiveTitle.textContent = `🎉 ${TIER_NAMES[activeTier] || "Pro"} obunasi faol!`;
+          proActivePlanText.textContent = `Tarif: ${TIER_NAMES[activeTier] || "Pro"} (${cycleWord})`;
+        } else {
+          proActiveBox.classList.add("hidden");
+          proPlansBox.classList.remove("hidden");
+        }
+        
+        quickProfileAvatar.textContent = userProfile.avatar;
+
+        if (userProfile.authMethod && userProfile.authId) {
+          const labels = { telegram: "Telegram", phone: "Telefon", gmail: "Gmail" };
+          authStatusBadge.textContent = "Ulangan ✓";
+          authStatusBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800";
+          loggedInBanner.classList.remove("hidden");
+          loggedInMethodLabel.textContent = `${labels[userProfile.authMethod] || "Akkaunt"}:`;
+          loggedInIdentifier.textContent = userProfile.authId;
+        } else {
+          authStatusBadge.textContent = "Mehmon";
+          authStatusBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700";
+          loggedInBanner.classList.add("hidden");
+        }
+        
+        modalAvatarPreview.textContent = userProfile.avatar;
+        profileRankLabel.textContent = `Daraja: ${getRank(userProfile.xp)}`;
+        statXp.textContent = String(userProfile.xp);
+        statStreak.textContent = String(userProfile.streak);
+        statCompleted.textContent = `${userProfile.completedIds.length}/${LEVELS.length}`;
+        inputProfileName.value = userProfile.name;
+        syncExportInput.value = encodeSyncCode();
+
+        avatarPicker.innerHTML = "";
+        AVATARS.forEach((av) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `w-9 h-9 rounded-xl text-lg flex items-center justify-center border transition ${
+            userProfile.avatar === av
+              ? "bg-emerald-100 border-emerald-500 scale-105"
+              : "bg-slate-50 border-slate-200 hover:bg-slate-100"
+          }`;
+          b.textContent = av;
+          b.addEventListener("click", () => {
+            userProfile.avatar = av;
+            saveProfile();
+            playTone("tap");
+            renderProfileUI();
+          });
+          avatarPicker.appendChild(b);
+        });
+      }
+
+      function shuffleNonTrivial(items) {
+        const arr = items.slice();
+        for (let attempt = 0; attempt < 15; attempt++) {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          const matches = arr.filter((item, idx) => item.id === items[idx].id).length;
+          if (matches <= 1) break;
+        }
+        return arr;
+      }
+
+      function initLevel(idx) {
+        currentLevelIndex = idx;
+        const lvl = LEVELS[currentLevelIndex];
+        currentOrder = shuffleNonTrivial(lvl.items);
+        lockedPositions = new Set();
+        lastStatuses = currentOrder.map(() => "neutral");
+        selectedIndex = null;
+        lives = MAX_LIVES;
+        const curTier = userProfile.isPro ? (userProfile.proPlan || "pro").split("_")[0] : "free";
+        hintsLeft = curTier === "premium" ? 99 : curTier === "pro" ? 5 : (curTier === "plus" || curTier === "family") ? 3 : 2;
+        attemptRows = [];
+        gameOver = false;
+        won = false;
+
+        resultPanel.classList.add("hidden");
+        copyToast.classList.add("hidden");
+        hideFeedback();
+        btnCheck.disabled = false;
+        btnCheck.classList.remove("opacity-50", "cursor-not-allowed");
+        btnHint.disabled = false;
+        btnHint.classList.remove("opacity-50", "cursor-not-allowed");
+
+        renderAll();
+      }
+
+      function renderLevelPills() {
+        levelPills.innerHTML = "";
+        LEVELS.forEach((lvl, i) => {
+          const isCurrent = i === currentLevelIndex;
+          const isDone = userProfile.completedIds.includes(lvl.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border transition flex items-center gap-1.5 shadow-xs ${
+            isCurrent
+              ? "bg-white text-slate-900 border-white"
+              : "bg-white/25 text-white border-white/30 hover:bg-white/40"
+          }`;
+          if (document.body.getAttribute("data-season") === "spring" && !isCurrent) {
+            btn.className = "px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border transition flex items-center gap-1.5 bg-white/60 text-slate-700 border-white/80 hover:bg-white";
+          }
+          const userTierKey = userProfile.isPro ? (userProfile.proPlan || "pro").split("_")[0] : "free";
+          const reqLevel = lvl.minTier ? (TIER_LEVEL[lvl.minTier] || 1) : 0;
+          const isLockedPro = (TIER_LEVEL[userTierKey] || 0) < reqLevel;
+          btn.innerHTML = `${isDone ? "<span class='text-emerald-600'>✓</span>" : ""}${isLockedPro ? "<span>🔒</span>" : ""}<span>${i + 1}-bosqich: ${lvl.tag}</span>`;
+          btn.addEventListener("click", () => {
+            playTone("tap");
+            if (isLockedPro) {
+              proModal.classList.remove("hidden");
+              return;
+            }
+            initLevel(i);
+          });
+          levelPills.appendChild(btn);
+        });
+      }
+
+      function renderHeaderInfo() {
+        const lvl = LEVELS[currentLevelIndex];
+        const tLang = I18N[userProfile.lang] || I18N.uz;
+        const locLvl = (LEVEL_I18N[userProfile.lang] && LEVEL_I18N[userProfile.lang][lvl.id]) || lvl;
+        levelBadge.textContent = `${currentLevelIndex + 1}-${tLang.levelWord} • ${locLvl.tag}`;
+        streakBadge.textContent = `🔥 ${tLang.streakWord}: ${userProfile.streak}`;
+        xpBadge.textContent = `⭐ ${userProfile.xp} XP`;
+        levelTitle.textContent = locLvl.title;
+        levelPrompt.textContent = locLvl.prompt;
+        hintsLeftEl.textContent = hintsLeft >= 90 ? "∞" : String(hintsLeft);
+
+        const pct = Math.round((lockedPositions.size / lvl.items.length) * 100);
+        progressBar.style.width = `${pct}%`;
+
+        if (hintsLeft <= 0 || gameOver) {
+          btnHint.disabled = true;
+          btnHint.classList.add("opacity-50", "cursor-not-allowed");
+        } else {
+          btnHint.disabled = false;
+          btnHint.classList.remove("opacity-50", "cursor-not-allowed");
+        }
+
+        livesContainer.innerHTML = "";
+        for (let i = 0; i < MAX_LIVES; i++) {
+          const dot = document.createElement("span");
+          dot.className = `w-3.5 h-3.5 rounded-full transition ${
+            i < lives ? "bg-emerald-500 shadow-xs ring-2 ring-emerald-200" : "bg-slate-200"
+          }`;
+          livesContainer.appendChild(dot);
+        }
+      }
+
+      function renderFamilyBar() {
+        if (!familyMode) {
+          familyBar.classList.add("hidden");
+          btnFamilyToggle.classList.remove("ring-2", "ring-emerald-400");
+          return;
+        }
+        familyBar.classList.remove("hidden");
+        btnFamilyToggle.classList.add("ring-2", "ring-emerald-400");
+
+        p1NameDisplay.textContent = players[0].name;
+        p2NameDisplay.textContent = players[1].name;
+        p1ScoreDisplay.textContent = `${players[0].score} ball`;
+        p2ScoreDisplay.textContent = `${players[1].score} ball`;
+        currentTurnLabel.textContent = players[currentTurn].name;
+
+        if (currentTurn === 0) {
+          p1Badge.className = "flex-1 px-3 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-500 flex items-center justify-between";
+          p2Badge.className = "flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between";
+        } else {
+          p1Badge.className = "flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between";
+          p2Badge.className = "flex-1 px-3 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-500 flex items-center justify-between";
+        }
+      }
+
+      function renderCards() {
+        cardsList.innerHTML = "";
+        selectedHint.classList.toggle("hidden", selectedIndex === null);
+
+        currentOrder.forEach((item, idx) => {
+          const isLocked = lockedPositions.has(idx);
+          const isSelected = selectedIndex === idx;
+          const status = lastStatuses[idx];
+
+          let cardBg = "bg-white border-slate-200 hover:border-emerald-300";
+          let numBg = "bg-slate-100 text-slate-700";
+
+          if (isLocked || status === "correct") {
+            cardBg = "bg-emerald-50/90 border-emerald-400";
+            numBg = "bg-emerald-600 text-white";
+          } else if (status === "wrong") {
+            cardBg = "bg-amber-50/90 border-amber-300";
+            numBg = "bg-amber-500 text-white";
+          }
+
+          if (isSelected) {
+            cardBg = "bg-sky-50 border-sky-500 ring-2 ring-sky-300";
+          }
+
+          const row = document.createElement("div");
+          row.className = `card-item rounded-2xl border p-3 sm:p-3.5 flex items-center justify-between gap-3 ${cardBg} ${
+            isLocked || gameOver ? "cursor-default" : "cursor-pointer"
+          }`;
+
+          const left = document.createElement("div");
+          left.className = "flex items-center gap-3 min-w-0 flex-1";
+
+          const num = document.createElement("span");
+          num.className = `w-7 h-7 rounded-xl text-xs font-extrabold flex items-center justify-center shrink-0 ${numBg}`;
+          num.textContent = String(idx + 1);
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "min-w-0 flex-1";
+          const title = document.createElement("div");
+          title.className = "text-xs sm:text-sm font-bold text-slate-900 leading-snug";
+          title.textContent = item.text;
+          textWrap.appendChild(title);
+
+          if (isLocked || gameOver) {
+            const note = document.createElement("div");
+            note.className = "text-[11px] text-emerald-700 font-semibold mt-0.5";
+            note.textContent = item.note;
+            textWrap.appendChild(note);
+          }
+
+          left.appendChild(num);
+          left.appendChild(textWrap);
+          row.appendChild(left);
+
+          const controls = document.createElement("div");
+          controls.className = "flex items-center gap-1 shrink-0";
+
+          if (isLocked) {
+            const lockBadge = document.createElement("span");
+            lockBadge.className = "text-[11px] px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold";
+            lockBadge.textContent = "✓ Joyida";
+            controls.appendChild(lockBadge);
+          } else if (!gameOver) {
+            const btnUp = document.createElement("button");
+            btnUp.type = "button";
+            btnUp.className = "w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center disabled:opacity-30";
+            btnUp.textContent = "↑";
+            btnUp.disabled = !canMove(idx, -1);
+            btnUp.addEventListener("click", (e) => {
+              e.stopPropagation();
+              moveItem(idx, -1);
+            });
+
+            const btnDown = document.createElement("button");
+            btnDown.type = "button";
+            btnDown.className = "w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center disabled:opacity-30";
+            btnDown.textContent = "↓";
+            btnDown.disabled = !canMove(idx, 1);
+            btnDown.addEventListener("click", (e) => {
+              e.stopPropagation();
+              moveItem(idx, 1);
+            });
+
+            controls.appendChild(btnUp);
+            controls.appendChild(btnDown);
+          }
+
+          row.appendChild(controls);
+
+          if (!isLocked && !gameOver) {
+            row.addEventListener("click", () => handleCardTap(idx));
+          }
+
+          cardsList.appendChild(row);
+        });
+      }
+
+      function canMove(idx, dir) {
+        let target = idx + dir;
+        while (target >= 0 && target < currentOrder.length && lockedPositions.has(target)) {
+          target += dir;
+        }
+        return target >= 0 && target < currentOrder.length;
+      }
+
+      function moveItem(idx, dir) {
+        if (gameOver || lockedPositions.has(idx)) return;
+        let target = idx + dir;
+        while (target >= 0 && target < currentOrder.length && lockedPositions.has(target)) {
+          target += dir;
+        }
+        if (target < 0 || target >= currentOrder.length) return;
+        swapPositions(idx, target);
+      }
+
+      function handleCardTap(idx) {
+        if (gameOver || lockedPositions.has(idx)) return;
+        if (selectedIndex === null) {
+          selectedIndex = idx;
+          playTone("tap");
+          renderCards();
+        } else if (selectedIndex === idx) {
+          selectedIndex = null;
+          playTone("tap");
+          renderCards();
+        } else {
+          const from = selectedIndex;
+          selectedIndex = null;
+          swapPositions(from, idx);
+        }
+      }
+
+      function swapPositions(a, b) {
+        const temp = currentOrder[a];
+        currentOrder[a] = currentOrder[b];
+        currentOrder[b] = temp;
+        lastStatuses[a] = "neutral";
+        lastStatuses[b] = "neutral";
+        hideFeedback();
+        playTone("swap");
+        renderCards();
+      }
+
+      function showFeedback(msg, isError) {
+        feedbackBox.textContent = msg;
+        feedbackBox.className = `mt-4 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold animate-pop ${
+          isError
+            ? "bg-amber-50 text-amber-900 border border-amber-200"
+            : "bg-emerald-50 text-emerald-900 border border-emerald-200"
+        }`;
+        feedbackBox.classList.remove("hidden");
+      }
+
+      function hideFeedback() {
+        feedbackBox.classList.add("hidden");
+      }
+
+      function checkAnswer() {
+        if (gameOver) return;
+        selectedIndex = null;
+        const lvl = LEVELS[currentLevelIndex];
+        let correctCount = 0;
+        let rowEmojis = "";
+
+        currentOrder.forEach((item, idx) => {
+          if (item.id === lvl.items[idx].id) {
+            lastStatuses[idx] = "correct";
+            lockedPositions.add(idx);
+            correctCount++;
+            rowEmojis += "🟩";
+          } else {
+            lastStatuses[idx] = "wrong";
+            rowEmojis += "🟨";
+          }
+        });
+
+        attemptRows.push(rowEmojis);
+
+        if (correctCount === lvl.items.length) {
+          won = true;
+          gameOver = true;
+          playTone("win");
+          if (typeof confetti === "function") {
+            confetti({ particleCount: 75, spread: 70, origin: { y: 0.65 } });
+          }
+
+          const curTierWin = userProfile.isPro ? (userProfile.proPlan || "pro").split("_")[0] : "free";
+          const baseXp = lives * 25 + 50;
+          const earnedXp = curTierWin === "premium" ? Math.round(baseXp * 1.5) : baseXp;
+          userProfile.xp += earnedXp;
+          if (!userProfile.completedIds.includes(lvl.id)) {
+            userProfile.completedIds.push(lvl.id);
+            userProfile.streak += 1;
+          }
+          saveProfile();
+
+          if (familyMode) {
+            players[currentTurn].score += earnedXp;
+            showFeedback(`Barakalla, ${players[currentTurn].name}! +${earnedXp} ball qo‘shildi!`, false);
+            currentTurn = currentTurn === 0 ? 1 : 0;
+          } else {
+            showFeedback(`Ajoyib! Zanjirni to‘g‘ri bog‘ladingiz (+${earnedXp} XP)!`, false);
+          }
+
+          finishGame();
+        } else {
+          lives--;
+          playTone("error");
+          cardsList.classList.add("animate-shake");
+          setTimeout(() => cardsList.classList.remove("animate-shake"), 360);
+
+          if (lives <= 0) {
+            won = false;
+            gameOver = true;
+            currentOrder = lvl.items.slice();
+            lastStatuses = currentOrder.map(() => "correct");
+            for (let i = 0; i < currentOrder.length; i++) lockedPositions.add(i);
+            showFeedback("Urinishlar tugadi. Quyida to‘g‘ri ketma-ketlikni ko‘rishingiz mumkin.", true);
+            if (familyMode) {
+              currentTurn = currentTurn === 0 ? 1 : 0;
+            }
+            finishGame();
+          } else {
+            showFeedback(`${correctCount} ta kartochka o‘z joyida (yashil). Qolganlarini qayta tekshiring!`, true);
+          }
+        }
+
+        renderAll();
+      }
+
+      function useHint() {
+        if (gameOver || hintsLeft <= 0) return;
+        const lvl = LEVELS[currentLevelIndex];
+        const wrongIndices = [];
+        for (let i = 0; i < lvl.items.length; i++) {
+          if (currentOrder[i].id !== lvl.items[i].id) wrongIndices.push(i);
+        }
+        if (wrongIndices.length === 0) return;
+
+        const targetIdx = wrongIndices[0];
+        const neededItem = lvl.items[targetIdx];
+        const currentIdxOfNeeded = currentOrder.findIndex((x) => x.id === neededItem.id);
+
+        const temp = currentOrder[targetIdx];
+        currentOrder[targetIdx] = currentOrder[currentIdxOfNeeded];
+        currentOrder[currentIdxOfNeeded] = temp;
+
+        lockedPositions.add(targetIdx);
+        lastStatuses[targetIdx] = "correct";
+        lastStatuses[currentIdxOfNeeded] = "neutral";
+        selectedIndex = null;
+        hintsLeft--;
+
+        playTone("hint");
+        showFeedback(`Maslahat: ${targetIdx + 1}-o‘rin to‘g‘ri joyiga qulflandi!`, false);
+
+        const allCorrect = currentOrder.every((item, idx) => item.id === lvl.items[idx].id);
+        if (allCorrect) {
+          checkAnswer();
+          return;
+        }
+        renderAll();
+      }
+
+      function finishGame() {
+        btnCheck.disabled = true;
+        btnCheck.classList.add("opacity-50", "cursor-not-allowed");
+
+        const lvl = LEVELS[currentLevelIndex];
+        resultPanel.classList.remove("hidden");
+
+        if (won) {
+          resultHeading.textContent = "🎉 Tabriklaymiz!";
+          resultSub.textContent = `${lvl.title} bosqichini ${attemptRows.length} ta urinishda yechdingiz.`;
+        } else {
+          resultHeading.textContent = "📘 To‘g‘ri zanjir";
+          resultSub.textContent = "Keyingi safar albatta uddalaysiz! Qisqa izohlar bilan tanishing:";
+        }
+
+        resultEmojiGrid.innerHTML = attemptRows.join("<br />");
+
+        factList.innerHTML = "";
+        lvl.items.forEach((item, idx) => {
+          const p = document.createElement("div");
+          p.innerHTML = `<strong class="text-emerald-900">${idx + 1}. ${item.text}</strong> — <span class="text-slate-600">${item.note}</span>`;
+          factList.appendChild(p);
+        });
+
+        btnNextLevel.textContent =
+          currentLevelIndex < LEVELS.length - 1 ? "Keyingi bosqich →" : "1-bosqichga qaytish ↻";
+      }
+
+      function shareResult() {
+        const lvl = LEVELS[currentLevelIndex];
+        const s = SEASONS[userProfile.season];
+        const text =
+          `${s.logo} Mantiqiy Zanjir (${currentLevelIndex + 1}-bosqich: ${lvl.tag})\n` +
+          `O‘yinchi: ${userProfile.avatar} ${userProfile.name}\n` +
+          `Natija: ${won ? attemptRows.length + "/" + MAX_LIVES : "X/" + MAX_LIVES}\n` +
+          attemptRows.join("\n");
+
+        copyToClipboard(text, () => {
+          copyToast.classList.remove("hidden");
+        });
+      }
+
+      function copyToClipboard(text, onSuccess) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            if (onSuccess) onSuccess();
+          }).catch(() => fallbackCopy(text, onSuccess));
+        } else {
+          fallbackCopy(text, onSuccess);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (onSuccess) onSuccess();
+        } catch (e) {}
+      }
+
+      function renderAll() {
+        renderProfileUI();
+        renderLevelPills();
+        renderHeaderInfo();
+        renderFamilyBar();
+        renderCards();
+      }
+
+      // Event Listeners
+      seasonBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playTone("tap");
+          applySeason(btn.getAttribute("data-season-btn"));
+          renderLevelPills();
+        });
+      });
+
+      btnCheck.addEventListener("click", checkAnswer);
+      btnHint.addEventListener("click", useHint);
+      btnReset.addEventListener("click", () => {
+        playTone("tap");
+        initLevel(currentLevelIndex);
+      });
+      btnShare.addEventListener("click", shareResult);
+      btnNextLevel.addEventListener("click", () => {
+        playTone("tap");
+        const nextIdx = (currentLevelIndex + 1) % LEVELS.length;
+        const userTierKeyNext = userProfile.isPro ? (userProfile.proPlan || "pro").split("_")[0] : "free";
+        const reqLevelNext = LEVELS[nextIdx].minTier ? (TIER_LEVEL[LEVELS[nextIdx].minTier] || 1) : 0;
+        if ((TIER_LEVEL[userTierKeyNext] || 0) < reqLevelNext) {
+          proModal.classList.remove("hidden");
+          return;
+        }
+        initLevel(nextIdx);
+      });
+
+      btnSound.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        iconSoundOn.classList.toggle("hidden", !soundEnabled);
+        iconSoundOff.classList.toggle("hidden", soundEnabled);
+        if (soundEnabled) playTone("tap");
+      });
+
+      // Help Modal
+      btnHelp.addEventListener("click", () => {
+        playTone("tap");
+        helpModal.classList.remove("hidden");
+      });
+      btnCloseHelp.addEventListener("click", () => helpModal.classList.add("hidden"));
+      btnGotIt.addEventListener("click", () => helpModal.classList.add("hidden"));
+      helpModal.addEventListener("click", (e) => {
+        if (e.target === helpModal) helpModal.classList.add("hidden");
+      });
+
+      // Profile Modal
+      function showAuthFeedback(msg, isErr) {
+        authFeedback.textContent = msg;
+        authFeedback.className = `mt-2 text-[11px] font-semibold ${isErr ? "text-red-600" : "text-emerald-700"}`;
+        authFeedback.classList.remove("hidden");
+      }
+
+      function completeLogin(method, identifier, suggestedName) {
+        userProfile.authMethod = method;
+        userProfile.authId = identifier;
+        if (userProfile.name === "Mehmon" && suggestedName) {
+          userProfile.name = suggestedName;
+        }
+        saveProfile();
+        playTone("win");
+        showAuthFeedback("Akkaunt muvaffaqiyatli ulandi! Endi natijalaringiz saqlanadi.", false);
+        renderAll();
+      }
+
+      authTabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.getAttribute("data-auth-tab");
+          playTone("tap");
+          authFeedback.classList.add("hidden");
+          authTabBtns.forEach((b) => {
+            const active = b.getAttribute("data-auth-tab") === tab;
+            b.className = active
+              ? "auth-tab-btn py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white shadow-xs transition"
+              : "auth-tab-btn py-1.5 rounded-xl text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition";
+          });
+          authPanelTelegram.classList.toggle("hidden", tab !== "telegram");
+          authPanelPhone.classList.toggle("hidden", tab !== "phone");
+          authPanelGmail.classList.toggle("hidden", tab !== "gmail");
+        });
+      });
+
+      btnLoginTelegram.addEventListener("click", () => {
+        const val = inputTelegramId.value.trim();
+        if (!val || val.length < 3) {
+          playTone("error");
+          showAuthFeedback("Iltimos, to‘g‘ri @username yoki Telegram ID kiriting.", true);
+          return;
+        }
+        const cleanName = val.startsWith("@") ? val.slice(1) : "TG-" + val.slice(0, 6);
+        completeLogin("telegram", val, cleanName);
+      });
+
+      btnLoginPhone.addEventListener("click", () => {
+        const raw = inputPhone.value.trim();
+        const digits = raw.replace(/\D/g, "");
+        if (digits.length < 9) {
+          playTone("error");
+          showAuthFeedback("Iltimos, to‘liq telefon raqam kiriting (masalan: +998 90 123 45 67).", true);
+          return;
+        }
+        completeLogin("phone", raw, "Foydalanuvchi");
+      });
+
+      btnLoginGmail.addEventListener("click", () => {
+        const val = inputGmail.value.trim().toLowerCase();
+        if (!val.includes("@") || !val.includes(".")) {
+          playTone("error");
+          showAuthFeedback("Iltimos, to‘g‘ri Gmail manzilini kiriting (masalan: ali@gmail.com).", true);
+          return;
+        }
+        const cleanName = val.split("@")[0].slice(0, 14);
+        completeLogin("gmail", val, cleanName);
+      });
+
+      btnLogout.addEventListener("click", () => {
+        userProfile.authMethod = null;
+        userProfile.authId = null;
+        saveProfile();
+        playTone("tap");
+        authFeedback.classList.add("hidden");
+        renderAll();
+      });
+
+      btnQuickProfile.addEventListener("click", () => {
+        playTone("tap");
+        syncMessage.classList.add("hidden");
+        authFeedback.classList.add("hidden");
+        renderProfileUI();
+        profileModal.classList.remove("hidden");
+      });
+
+      btnQuickLeaderboard.addEventListener("click", () => {
+        playTone("tap");
+        renderLeaderboard();
+        leaderboardModal.classList.remove("hidden");
+      });
+
+      btnQuickPro.addEventListener("click", () => {
+        playTone("tap");
+        renderProfileUI();
+        proModal.classList.remove("hidden");
+      });
+
+      // Auto-detect Telegram Mini App user if opened inside Telegram
+      try {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+          const tgUser = window.Telegram.WebApp.initDataUnsafe.user;
+          if (!userProfile.authMethod) {
+            userProfile.authMethod = "telegram";
+            userProfile.authId = tgUser.username ? "@" + tgUser.username : String(tgUser.id);
+            userProfile.name = tgUser.first_name || userProfile.name;
+            saveProfile();
+          }
+        }
+      } catch (e) {}
+
+
+      btnCloseProfile.addEventListener("click", () => profileModal.classList.add("hidden"));
+      profileModal.addEventListener("click", (e) => {
+        if (e.target === profileModal) profileModal.classList.add("hidden");
+      });
+
+      btnSaveProfileName.addEventListener("click", () => {
+        const val = inputProfileName.value.trim();
+        if (val) {
+          userProfile.name = val;
+          saveProfile();
+          playTone("hint");
+          renderAll();
+        }
+      });
+
+      btnCopySync.addEventListener("click", () => {
+        copyToClipboard(syncExportInput.value, () => {
+          syncMessage.textContent = "Kod nusxalandi! Endi uni boshqa qurilmaga kiritishingiz mumkin.";
+          syncMessage.className = "text-xs font-semibold text-emerald-700";
+          syncMessage.classList.remove("hidden");
+        });
+      });
+
+      btnImportSync.addEventListener("click", () => {
+        try {
+          const parsed = decodeSyncCode(syncImportInput.value);
+          if (!parsed) throw new Error("Invalid");
+          userProfile.name = parsed.n || "Mehmon";
+          userProfile.avatar = parsed.a || "🦊";
+          userProfile.xp = typeof parsed.x === "number" ? parsed.x : 0;
+          userProfile.streak = typeof parsed.s === "number" ? parsed.s : 0;
+          userProfile.completedIds = Array.isArray(parsed.c) ? parsed.c : [];
+          userProfile.isPro = parsed.p === 1;
+          userProfile.proPlan = parsed.pl || null;
+          saveProfile();
+          syncImportInput.value = "";
+          playTone("win");
+          syncMessage.textContent = `Xush kelibsiz, ${userProfile.name}! Profilingiz muvaffaqiyatli tiklandi.`;
+          syncMessage.className = "text-xs font-semibold text-emerald-700";
+          syncMessage.classList.remove("hidden");
+          renderAll();
+        } catch (e) {
+          playTone("error");
+          syncMessage.textContent = "Kod noto‘g‘ri! Iltimos, MZ1- bilan boshlanuvchi to‘liq kodni kiriting.";
+          syncMessage.className = "text-xs font-semibold text-red-600";
+          syncMessage.classList.remove("hidden");
+        }
+      });
+
+      // Pro Subscription Modal
+
+      btnClosePro.addEventListener("click", () => proModal.classList.add("hidden"));
+      proModal.addEventListener("click", (e) => {
+        if (e.target === proModal) proModal.classList.add("hidden");
+      });
+
+      function updateCyclePrices() {
+        document.querySelectorAll("[data-price-tier]").forEach((el) => {
+          const t = el.getAttribute("data-price-tier");
+          el.textContent = TIER_PRICES[selectedCycle][t];
+        });
+        document.querySelectorAll(".cycle-unit").forEach((el) => {
+          el.textContent = selectedCycle === "yearly" ? "/ yil" : "/ oy";
+        });
+      }
+
+      btnCycleMonthly.addEventListener("click", () => {
+        selectedCycle = "monthly";
+        playTone("tap");
+        btnCycleMonthly.className = "flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition";
+        btnCycleYearly.className = "flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        updateCyclePrices();
+      });
+
+      btnCycleYearly.addEventListener("click", () => {
+        selectedCycle = "yearly";
+        playTone("tap");
+        btnCycleYearly.className = "flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition";
+        btnCycleMonthly.className = "flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        updateCyclePrices();
+      });
+
+      planCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          playTone("tap");
+          selectedTier = card.getAttribute("data-tier");
+          planCards.forEach((c) => {
+            const active = c.getAttribute("data-tier") === selectedTier;
+            c.className = active
+              ? "plan-card text-left p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/60 flex items-center justify-between transition"
+              : "plan-card text-left p-3 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 flex items-center justify-between transition";
+          });
+        });
+      });
+
+      providerBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playTone("tap");
+          selectedProvider = btn.getAttribute("data-provider");
+          providerBtns.forEach((b) => {
+            const active = b.getAttribute("data-provider") === selectedProvider;
+            b.className = active
+              ? "provider-btn py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs font-extrabold text-slate-800"
+              : "provider-btn py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50";
+          });
+        });
+      });
+
+      btnActivateProDemo.addEventListener("click", () => {
+        userProfile.isPro = true;
+        userProfile.proPlan = `${selectedTier}_${selectedCycle}`;
+        saveProfile();
+        if (!gameOver) {
+          hintsLeft = selectedTier === "premium" ? 99 : selectedTier === "pro" ? 5 : 3;
+        }
+        playTone("win");
+        if (typeof confetti === "function") {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+        }
+        renderAll();
+      });
+
+      btnCancelProDemo.addEventListener("click", () => {
+        userProfile.isPro = false;
+        userProfile.proPlan = null;
+        saveProfile();
+        playTone("tap");
+        if (LEVELS[currentLevelIndex].minTier) {
+          initLevel(0);
+        initBoglam(0);
+        initQuiz();
+        } else {
+          renderAll();
+        }
+      });
+
+      // Leaderboard
+      function renderLeaderboard() {
+        const allPlayers = SAMPLE_PLAYERS.map((p) => ({ ...p, isSelf: false }));
+        allPlayers.push({
+          id: "self",
+          name: userProfile.name,
+          avatar: userProfile.avatar,
+          xp: userProfile.xp,
+          streak: userProfile.streak,
+          isPro: userProfile.isPro,
+          isSelf: true
+        });
+
+        allPlayers.sort((a, b) => {
+          if (leaderboardSort === "streak") {
+            return b.streak - a.streak || b.xp - a.xp;
+          }
+          return b.xp - a.xp || b.streak - a.streak;
+        });
+
+        const selfIdx = allPlayers.findIndex((p) => p.isSelf);
+        userRankNum.textContent = `#${selfIdx + 1}`;
+        userRankStats.textContent = `${userProfile.xp} XP • 🔥 ${userProfile.streak}`;
+
+        leaderboardList.innerHTML = "";
+        allPlayers.forEach((p, idx) => {
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+          const row = document.createElement("div");
+          row.className = `rounded-2xl px-3.5 py-2.5 border flex items-center justify-between gap-2 ${
+            p.isSelf
+              ? "bg-emerald-50 border-emerald-400 ring-1 ring-emerald-300"
+              : "bg-slate-50/80 border-slate-200/80"
+          }`;
+
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 text-center text-sm font-black ${idx < 3 ? "" : "text-slate-500 text-xs"}">${medal}</span>
+              <span class="text-lg shrink-0">${p.avatar}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${p.name}</span>
+                  ${p.isSelf ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold">Siz</span>' : ""}
+                  ${p.isPro ? '<span class="text-[11px]" title="Pro">👑</span>' : ""}
+                </div>
+                <div class="text-[10px] text-slate-500">🔥 Seriya: ${p.streak}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs sm:text-sm font-black text-sky-700">${p.xp} XP</div>
+            </div>
+          `;
+          leaderboardList.appendChild(row);
+        });
+      }
+
+
+      btnCloseLeaderboard.addEventListener("click", () => leaderboardModal.classList.add("hidden"));
+      leaderboardModal.addEventListener("click", (e) => {
+        if (e.target === leaderboardModal) leaderboardModal.classList.add("hidden");
+      });
+
+      tabSortXp.addEventListener("click", () => {
+        leaderboardSort = "xp";
+        playTone("tap");
+        tabSortXp.className = "flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition";
+        tabSortStreak.className = "flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        renderLeaderboard();
+      });
+
+      tabSortStreak.addEventListener("click", () => {
+        leaderboardSort = "streak";
+        playTone("tap");
+        tabSortStreak.className = "flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition";
+        tabSortXp.className = "flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        renderLeaderboard();
+      });
+
+      // Family Mode
+      btnFamilyToggle.addEventListener("click", () => {
+        familyMode = !familyMode;
+        playTone("tap");
+        renderFamilyBar();
+      });
+      btnEditPlayers.addEventListener("click", () => {
+        inputP1.value = players[0].name;
+        inputP2.value = players[1].name;
+        playersModal.classList.remove("hidden");
+      });
+      btnCancelPlayers.addEventListener("click", () => playersModal.classList.add("hidden"));
+      btnSavePlayers.addEventListener("click", () => {
+        const n1 = inputP1.value.trim();
+        const n2 = inputP2.value.trim();
+        if (n1) players[0].name = n1;
+        if (n2) players[1].name = n2;
+        playersModal.classList.add("hidden");
+        renderFamilyBar();
+      });
+
+      // Multi-game Switcher & Extra Games (4x4 Bog'lam + Tezkor Viktorina)
+      const gameModeBtns = document.querySelectorAll(".game-mode-btn");
+      const chainGameContainer = document.getElementById("chainGameContainer");
+      const boglamGameContainer = document.getElementById("boglamGameContainer");
+      const quizGameContainer = document.getElementById("quizGameContainer");
+      let activeGameMode = "chain";
+
+      function switchGameMode(mode) {
+        activeGameMode = mode;
+        playTone("tap");
+        chainGameContainer.classList.toggle("hidden", mode !== "chain");
+        levelPills.classList.toggle("hidden", mode !== "chain");
+        resultPanel.classList.toggle("hidden", mode !== "chain" || !gameOver);
+        boglamGameContainer.classList.toggle("hidden", mode !== "boglam");
+        quizGameContainer.classList.toggle("hidden", mode !== "quiz");
+
+        gameModeBtns.forEach((b) => {
+          const isAct = b.getAttribute("data-game-mode") === mode;
+          b.className = isAct
+            ? "game-mode-btn flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold bg-white text-slate-900 shadow-xs transition"
+            : "game-mode-btn flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold text-white hover:bg-white/20 transition";
+        });
+      }
+
+      gameModeBtns.forEach((b) => {
+        b.addEventListener("click", () => switchGameMode(b.getAttribute("data-game-mode")));
+      });
+
+      // --- 4x4 BOG'LAM ---
+      const BOGLAM_SETS = [
+        [
+          { title: "O‘zbekiston shaharlari", color: "bg-emerald-100 border-emerald-400 text-emerald-950", words: ["Samarqand", "Buxoro", "Xiva", "Qo‘qon"] },
+          { title: "Milliy taomlar", color: "bg-amber-100 border-amber-400 text-amber-950", words: ["Palov", "Somsa", "Manti", "Lag‘mon"] },
+          { title: "Quyosh tizimi sayyoralari", color: "bg-sky-100 border-sky-400 text-sky-950", words: ["Mars", "Venera", "Yupiter", "Saturn"] },
+          { title: "Fasl hodisalari", color: "bg-purple-100 border-purple-400 text-purple-950", words: ["Qor", "Yomg‘ir", "Shabada", "Kamalak"] }
+        ],
+        [
+          { title: "Musiqa asboblari", color: "bg-emerald-100 border-emerald-400 text-emerald-950", words: ["Dutor", "Rubob", "Doira", "Nay"] },
+          { title: "Matematika atamalari", color: "bg-amber-100 border-amber-400 text-amber-950", words: ["Kvadrat", "Radius", "Kasr", "Ildiz"] },
+          { title: "Qushlar", color: "bg-sky-100 border-sky-400 text-sky-950", words: ["Burgut", "Qaldirg‘och", "Laylak", "Bulbul"] },
+          { title: "Ranglar", color: "bg-purple-100 border-purple-400 text-purple-950", words: ["Moviy", "Zumrad", "Qirmizi", "Sariq"] }
+        ]
+      ];
+
+      let boglamSetIdx = 0;
+      let boglamWords = [];
+      let boglamSolved = [];
+      let boglamSelected = [];
+
+      const boglamSolvedGroups = document.getElementById("boglamSolvedGroups");
+      const boglamGrid = document.getElementById("boglamGrid");
+      const boglamFeedback = document.getElementById("boglamFeedback");
+      const boglamSelectedCount = document.getElementById("boglamSelectedCount");
+      const btnBoglamCheck = document.getElementById("btnBoglamCheck");
+      const btnBoglamClear = document.getElementById("btnBoglamClear");
+      const btnBoglamNextSet = document.getElementById("btnBoglamNextSet");
+
+      function initBoglam(idx) {
+        boglamSetIdx = idx % BOGLAM_SETS.length;
+        const groups = BOGLAM_SETS[boglamSetIdx];
+        boglamSolved = [];
+        boglamSelected = [];
+        boglamWords = [];
+        groups.forEach((g, gIdx) => {
+          g.words.forEach((w) => boglamWords.push({ word: w, groupIdx: gIdx }));
+        });
+        for (let i = boglamWords.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [boglamWords[i], boglamWords[j]] = [boglamWords[j], boglamWords[i]];
+        }
+        boglamFeedback.classList.add("hidden");
+        renderBoglam();
+      }
+
+      function renderBoglam() {
+        boglamSolvedGroups.innerHTML = "";
+        boglamSolved.forEach((g) => {
+          const box = document.createElement("div");
+          box.className = `p-3 rounded-2xl border text-center ${g.color} animate-pop`;
+          box.innerHTML = `<div class="text-xs font-extrabold">${g.title}</div><div class="text-[11px] font-semibold mt-0.5">${g.words.join(" • ")}</div>`;
+          boglamSolvedGroups.appendChild(box);
+        });
+
+        boglamGrid.innerHTML = "";
+        boglamWords.forEach((item) => {
+          const isSel = boglamSelected.includes(item.word);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `py-3 px-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition leading-tight ${
+            isSel
+              ? "bg-slate-900 text-white border-slate-900 scale-95"
+              : "bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100"
+          }`;
+          btn.textContent = item.word;
+          btn.addEventListener("click", () => {
+            playTone("tap");
+            if (isSel) {
+              boglamSelected = boglamSelected.filter((w) => w !== item.word);
+            } else if (boglamSelected.length < 4) {
+              boglamSelected.push(item.word);
+            }
+            boglamFeedback.classList.add("hidden");
+            renderBoglam();
+          });
+          boglamGrid.appendChild(btn);
+        });
+
+        boglamSelectedCount.textContent = String(boglamSelected.length);
+      }
+
+      btnBoglamClear.addEventListener("click", () => {
+        boglamSelected = [];
+        playTone("tap");
+        renderBoglam();
+      });
+
+      btnBoglamNextSet.addEventListener("click", () => {
+        playTone("tap");
+        initBoglam(boglamSetIdx + 1);
+      });
+
+      btnBoglamCheck.addEventListener("click", () => {
+        if (boglamSelected.length !== 4) {
+          playTone("error");
+          boglamFeedback.textContent = "Avval 4 ta so‘zni tanlang!";
+          boglamFeedback.className = "mt-3 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200";
+          boglamFeedback.classList.remove("hidden");
+          return;
+        }
+        const groups = BOGLAM_SETS[boglamSetIdx];
+        const matchGroup = groups.find((g) => boglamSelected.every((w) => g.words.includes(w)));
+        if (matchGroup) {
+          playTone("win");
+          boglamSolved.push(matchGroup);
+          boglamWords = boglamWords.filter((item) => !boglamSelected.includes(item.word));
+          boglamSelected = [];
+          userProfile.xp += 35;
+          saveProfile();
+          renderProfileUI();
+          renderHeaderInfo();
+          boglamFeedback.textContent = `To‘g‘ri! «${matchGroup.title}» topildi (+35 XP)!`;
+          boglamFeedback.className = "mt-3 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200";
+          boglamFeedback.classList.remove("hidden");
+          if (boglamWords.length === 0 && typeof confetti === "function") {
+            confetti({ particleCount: 65, spread: 60, origin: { y: 0.65 } });
+          }
+        } else {
+          playTone("error");
+          boglamFeedback.textContent = "Bu 4 ta so‘z bitta guruhga kirmaydi. Qayta urinib ko‘ring!";
+          boglamFeedback.className = "mt-3 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200";
+          boglamFeedback.classList.remove("hidden");
+        }
+        renderBoglam();
+      });
+
+      // --- TEZKOR VIKTORINA ---
+      const QUIZ_QUESTIONS = [
+        { q: "«Tib qonunlari» asarining muallifi kim?", opts: ["Abu Ali ibn Sino", "Mirzo Ulug‘bek", "Alisher Navoiy"], ans: 0 },
+        { q: "Yer sayyorasining tabiiy yo‘ldoshi qaysi?", opts: ["Mars", "Oy", "Venera"], ans: 1 },
+        { q: "O‘zbekiston Mustaqilligi qaysi yili e’lon qilingan?", opts: ["1989-yil", "1991-yil", "1995-yil"], ans: 1 },
+        { q: "Suv necha daraja Selsiyda muzlaydi?", opts: ["0°C", "10°C", "-10°C"], ans: 0 },
+        { q: "«Xamsa» asarini turkiy tilda birinchi bo‘lib kim yozgan?", opts: ["Bobur", "Alisher Navoiy", "Beruniy"], ans: 1 }
+      ];
+
+      let quizIdx = 0;
+      let quizScore = 0;
+      let quizLocked = false;
+      const quizCounter = document.getElementById("quizCounter");
+      const quizScoreBadge = document.getElementById("quizScoreBadge");
+      const quizQuestionText = document.getElementById("quizQuestionText");
+      const quizOptions = document.getElementById("quizOptions");
+      const quizFeedback = document.getElementById("quizFeedback");
+      const quizBody = document.getElementById("quizBody");
+      const quizDoneBox = document.getElementById("quizDoneBox");
+      const quizFinalDesc = document.getElementById("quizFinalDesc");
+      const btnQuizRestart = document.getElementById("btnQuizRestart");
+
+      function initQuiz() {
+        quizIdx = 0;
+        quizScore = 0;
+        quizLocked = false;
+        quizBody.classList.remove("hidden");
+        quizDoneBox.classList.add("hidden");
+        renderQuiz();
+      }
+
+      function renderQuiz() {
+        const item = QUIZ_QUESTIONS[quizIdx];
+        quizCounter.textContent = `Savol ${quizIdx + 1} / ${QUIZ_QUESTIONS.length}`;
+        quizScoreBadge.textContent = `Ball: ${quizScore}`;
+        quizQuestionText.textContent = item.q;
+        quizFeedback.classList.add("hidden");
+        quizOptions.innerHTML = "";
+        quizLocked = false;
+
+        item.opts.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "w-full text-left px-4 py-3 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/50 text-xs sm:text-sm font-bold text-slate-800 transition";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            if (quizLocked) return;
+            quizLocked = true;
+            if (i === item.ans) {
+              quizScore += 20;
+              userProfile.xp += 20;
+              saveProfile();
+              renderProfileUI();
+              renderHeaderInfo();
+              playTone("hint");
+              btn.className = "w-full text-left px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-xs sm:text-sm font-extrabold text-emerald-900";
+              quizFeedback.textContent = "To‘g‘ri javob! +20 XP";
+              quizFeedback.className = "mt-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200";
+            } else {
+              playTone("error");
+              btn.className = "w-full text-left px-4 py-3 rounded-2xl border-2 border-red-400 bg-red-50 text-xs sm:text-sm font-bold text-red-900";
+              quizFeedback.textContent = `Noto‘g‘ri! To‘g‘ri javob: ${item.opts[item.ans]}`;
+              quizFeedback.className = "mt-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200";
+            }
+            quizFeedback.classList.remove("hidden");
+            quizScoreBadge.textContent = `Ball: ${quizScore}`;
+
+            setTimeout(() => {
+              quizIdx++;
+              if (quizIdx < QUIZ_QUESTIONS.length) {
+                renderQuiz();
+              } else {
+                quizBody.classList.add("hidden");
+                quizDoneBox.classList.remove("hidden");
+                quizFinalDesc.textContent = `Siz ${QUIZ_QUESTIONS.length} ta savoldan ${quizScore} ball (+${quizScore} XP) to‘pladingiz!`;
+                playTone("win");
+              }
+            }, 950);
+          });
+          quizOptions.appendChild(btn);
+        });
+      }
+
+      btnQuizRestart.addEventListener("click", () => {
+        playTone("tap");
+        initQuiz();
+      });
+
+      // Multi-language (UZ / RU / EN)
+      const I18N = {
+        uz: {
+          seasons: { winter: "Qish", spring: "Bahor", summer: "Yoz", autumn: "Kuz" },
+          seasonBadges: { winter: "❄️ Yangi yil", spring: "🌸 Navro‘z", summer: "☀️ Quyoshli", autumn: "🍂 Oltin kuz" },
+          seasonSubs: {
+            winter: "Qishki sehr va bayramona kayfiyat",
+            spring: "Bahoriy yangilanish va gullar nafasi",
+            summer: "Yorqin yozgi ta’til va iliq energiya",
+            autumn: "Iliq kuzgi xazonrezgi va osoyishtalik"
+          },
+          quickProfile: "Shaxsiy Profil",
+          quickLb: "Reyting",
+          modeChain: "🔗 Zanjir",
+          modeBoglam: "🧩 4x4 Bog‘lam",
+          modeQuiz: "⚡ Viktorina",
+          lives: "Urinishlar",
+          chainInstr: "Kartochkalarni bosib almashtiring yoki ↑ ↓ tugmalarini bosing.",
+          hint: "Maslahat",
+          check: "Tekshirish ✓",
+          subTitle: "Halol Obuna Tariflari",
+          subSub: "O‘zingizga mos darajani tanlang",
+          lbTitle: "Eng Faol O‘yinchilar",
+          profTitle: "Mening Profilim",
+          helpTitle: "O‘yin qoidalari",
+          authTitle: "Akkauntga kirish",
+          activateBtn: "Tanlangan tarifni faollashtirish (Demo)",
+          cycleMonthly: "Oylik to‘lov",
+          cycleYearly: "Yillik (-35%)",
+          shareBtn: "📋 Natijani ulashish",
+          levelWord: "bosqich",
+          streakWord: "Seriya"
+        },
+        ru: {
+          seasons: { winter: "Зима", spring: "Весна", summer: "Лето", autumn: "Осень" },
+          seasonBadges: { winter: "❄️ Новый год", spring: "🌸 Весна", summer: "☀️ Солнечно", autumn: "🍂 Золотая осень" },
+          seasonSubs: {
+            winter: "Зимнее волшебство и праздничный уют",
+            spring: "Весеннее обновление и свежесть",
+            summer: "Яркое лето и солнечная энергия",
+            autumn: "Уютная золотая пора и спокойствие"
+          },
+          quickProfile: "Профиль",
+          quickLb: "Рейтинг",
+          modeChain: "🔗 Цепочка",
+          modeBoglam: "🧩 4x4 Связи",
+          modeQuiz: "⚡ Викторина",
+          lives: "Попытки",
+          chainInstr: "Нажимайте на карточки для обмена или используйте ↑ ↓.",
+          hint: "Подсказка",
+          check: "Проверить ✓",
+          subTitle: "Тарифы Халяль Подписки",
+          subSub: "Выберите подходящий уровень",
+          lbTitle: "Топ Игроков",
+          profTitle: "Мой Профиль",
+          helpTitle: "Правила игры",
+          authTitle: "Вход в аккаунт",
+          activateBtn: "Активировать тариф (Демо)",
+          cycleMonthly: "Помесячно",
+          cycleYearly: "На год (-35%)",
+          shareBtn: "📋 Поделиться",
+          levelWord: "уровень",
+          streakWord: "Серия"
+        },
+        en: {
+          seasons: { winter: "Winter", spring: "Spring", summer: "Summer", autumn: "Autumn" },
+          seasonBadges: { winter: "❄️ New Year", spring: "🌸 Spring", summer: "☀️ Sunny", autumn: "🍂 Autumn" },
+          seasonSubs: {
+            winter: "Winter magic and festive spirit",
+            spring: "Fresh spring bloom and renewal",
+            summer: "Bright summer vibes and warm energy",
+            autumn: "Cozy golden leaves and calm focus"
+          },
+          quickProfile: "Profile",
+          quickLb: "Leaderboard",
+          modeChain: "🔗 Chain",
+          modeBoglam: "🧩 4x4 Match",
+          modeQuiz: "⚡ Quiz",
+          lives: "Lives",
+          chainInstr: "Tap cards to swap places or use the ↑ ↓ buttons.",
+          hint: "Hint",
+          check: "Check ✓",
+          subTitle: "Halal Subscription Plans",
+          subSub: "Choose the plan that fits you best",
+          lbTitle: "Top Players",
+          profTitle: "My Profile",
+          helpTitle: "How to Play",
+          authTitle: "Sign In",
+          activateBtn: "Activate Selected Plan (Demo)",
+          cycleMonthly: "Monthly",
+          cycleYearly: "Yearly (-35%)",
+          shareBtn: "📋 Share Result",
+          levelWord: "level",
+          streakWord: "Streak"
+        }
+      };
+
+      const LEVEL_I18N = {
+        ru: {
+          1: { tag: "История и Наука", title: "Цепочка великих учёных", prompt: "Расположите учёных по году рождения от самого раннего (1) к более позднему (5)." },
+          2: { tag: "Природа", title: "Круговорот воды в природе", prompt: "Выстройте этапы круговорота воды от начала (1) до завершения (5)." },
+          3: { tag: "Космос", title: "От малого к великому: Космос", prompt: "Расположите объекты по размеру от наименьшего (1) к наибольшему (5)." },
+          4: { tag: "История", title: "Вехи истории Узбекистана", prompt: "Расположите исторические события от древности (1) до современности (5)." },
+          5: { tag: "Быт", title: "Путь хлеба к дастархану", prompt: "Выстройте процесс выпечки хлеба от посева (1) до тандыра (5)." },
+          6: { tag: "👑 Пословицы", title: "Труд и результат", prompt: "Расставьте логические шаги к успеху от замысла (1) до плодов труда (5)." },
+          7: { tag: "👑 Халяль Бизнес", title: "Шаги честного дела", prompt: "Выстройте этапы честного предпринимательства по порядку (1–5)." }
+        },
+        en: {
+          1: { tag: "History & Science", title: "Great Scholars Chain", prompt: "Order the scholars by birth year from earliest (1) to latest (5)." },
+          2: { tag: "Nature", title: "The Water Cycle", prompt: "Arrange the natural water cycle stages from start (1) to finish (5)." },
+          3: { tag: "Space", title: "Scale of the Universe", prompt: "Order these cosmic objects from smallest (1) to largest (5)." },
+          4: { tag: "Heritage", title: "Milestones of Uzbekistan", prompt: "Order these historical milestones from oldest (1) to newest (5)." },
+          5: { tag: "Daily Life", title: "From Wheat to Bread", prompt: "Order the bread-making journey from planting (1) to baking (5)." },
+          6: { tag: "👑 Wisdom", title: "Effort & Reward", prompt: "Order the logical steps toward a goal from intention (1) to harvest (5)." },
+          7: { tag: "👑 Halal Trade", title: "Steps of Ethical Business", prompt: "Order the stages of building an honest business (1 to 5)." }
+        }
+      };
+
+      const langBtns = document.querySelectorAll(".lang-btn");
+
+      function applyLanguage(lang) {
+        if (!I18N[lang]) lang = "uz";
+        userProfile.lang = lang;
+        saveProfile();
+        const t = I18N[lang];
+
+        langBtns.forEach((b) => {
+          const act = b.getAttribute("data-lang-btn") === lang;
+          b.className = act
+            ? "lang-btn px-2 py-1 rounded-lg text-[10px] font-extrabold bg-white text-slate-900 transition"
+            : "lang-btn px-2 py-1 rounded-lg text-[10px] font-bold text-white/85 hover:text-white transition";
+        });
+
+        document.getElementById("lblSeasonWinter").textContent = t.seasons.winter;
+        document.getElementById("lblSeasonSpring").textContent = t.seasons.spring;
+        document.getElementById("lblSeasonSummer").textContent = t.seasons.summer;
+        document.getElementById("lblSeasonAutumn").textContent = t.seasons.autumn;
+        seasonBadgeHeader.textContent = t.seasonBadges[userProfile.season];
+        vibeSubtitle.textContent = t.seasonSubs[userProfile.season];
+
+        document.getElementById("lblQuickProfile").textContent = t.quickProfile;
+        document.getElementById("lblQuickLeaderboard").textContent = t.quickLb;
+        document.getElementById("lblModeChain").textContent = t.modeChain;
+        document.getElementById("lblModeBoglam").textContent = t.modeBoglam;
+        document.getElementById("lblModeQuiz").textContent = t.modeQuiz;
+        document.getElementById("lblLives").textContent = t.lives;
+        document.getElementById("lblChainInstr").textContent = t.chainInstr;
+        document.getElementById("lblHintWord").textContent = t.hint;
+        document.getElementById("lblCheckBtn").textContent = t.check;
+
+        document.getElementById("lblSubModalTitle").textContent = t.subTitle;
+        document.getElementById("lblSubModalSub").textContent = t.subSub;
+        document.getElementById("lblLbTitle").textContent = t.lbTitle;
+        document.getElementById("lblProfTitle").textContent = t.profTitle;
+        document.getElementById("lblHelpTitle").textContent = t.helpTitle;
+        document.getElementById("lblAuthTitle").textContent = t.authTitle;
+        btnActivateProDemo.textContent = t.activateBtn;
+        btnCycleMonthly.textContent = t.cycleMonthly;
+        btnCycleYearly.textContent = t.cycleYearly;
+        btnShare.innerHTML = `<span>${t.shareBtn}</span>`;
+
+        renderHeaderInfo();
+        renderLevelPills();
+      }
+
+      langBtns.forEach((b) => {
+        b.addEventListener("click", () => {
+          playTone("tap");
+          applyLanguage(b.getAttribute("data-lang-btn"));
+        });
+      });
+
+      // Boot
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        initParticles();
+      });
+
+      window.addEventListener("load", () => {
+        resizeCanvas();
+        initParticles();
+        applySeason(userProfile.season);
+        applyLanguage(userProfile.lang);
+        animateParticles();
+        initLevel(0);
+      });
+    })();
+  </script>
+</body>
+</html>
